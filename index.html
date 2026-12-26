@@ -71,7 +71,8 @@ body.play nav{display:none}
 .ses input,.fld{width:100%;border:2px solid var(--mut);background:var(--bg);border-radius:8px;padding:14px;font-size:20px;margin-top:14px}
 .foot{position:fixed;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}.foot.ok{background:var(--okbg)}.foot.no{background:var(--badbg)}.foot>div{max-width:648px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.foot p{flex:1 1 220px;line-height:1.35}
 .heard .y{color:var(--ok);font-weight:700}.heard .n{color:var(--redink);text-decoration:underline wavy}
-.ex{list-style:none;padding:0;margin:20px 0 0}.ex li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.ex li>div{flex:1;line-height:1.3}.ex b{font-size:18px}.ex .ghost{padding:8px 10px}
+.ex{list-style:none;padding:0;margin:20px 0 0}.ex li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.ex li>div{flex:1;line-height:1.3}.ex b{font-size:18px}.also{display:block;font-size:15px}.also.c{text-align:center;margin-top:6px}.ex .pm{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center;line-height:1}.lines.g button{padding:0 13px}.gr h4{font-size:17px;margin:18px 0 0}.gr .use{margin-top:4px}.ver{border-top:2px solid var(--line);padding:18px 0 8px;color:var(--mut);line-height:1.6}
+.ex .ghost{padding:8px 10px}
 .two{display:grid;gap:0 36px}@media(min-width:760px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .end{text-align:center;padding-top:5vh}.end .blind{margin-bottom:26px}.end p{margin:10px 0 24px;font-size:19px}
 .sec{border-top:2px solid var(--line);padding:20px 0}.sec h3{margin-bottom:12px}
@@ -81,15 +82,1219 @@ body.play nav{display:none}
 .gr{border-top:2px solid var(--line);padding:6px 0}.gr summary{cursor:pointer;min-height:48px;display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}.gr p{max-width:65ch}.gr .btn{margin:16px 0}
 </style>
 <main id="app"></main><div id="toast" role="status" hidden></div>
-<script src="content.js"></script>
-<script src="work.js"></script>
+<script>
+// Learning content. Every line: English | slovensko | bosanski
+// Grammar questions: sentence with ___ | correct | wrong | wrong | slovensko | bosanski
+// Progress is stored by unit id + English word, so keep existing ids and words when adding new ones.
+const UNITS = [
+{ id: 1, t: 'Hello!|Pozdravi|Pozdravi',
+  w: `hello|zdravo|zdravo
+good morning|dobro jutro|dobro jutro
+good evening|dober večer|dobro veče
+goodbye|nasvidenje|doviđenja
+please|prosim|molim
+thank you|hvala|hvala
+yes|da|da
+no|ne|ne
+sorry|oprostite|izvinite
+name|ime|ime
+friend|prijatelj|prijatelj
+country|država|država`,
+  p: `Hi, how are you?|Zdravo, kako si?|Zdravo, kako si?
+I’m good, thanks.|Dobro sem, hvala.|Dobro sam, hvala.
+What’s your name?|Kako ti je ime?|Kako se zoveš?
+I’m Ana.|Jaz sem Ana.|Ja sam Ana.
+Nice to meet you.|Me veseli.|Drago mi je.
+I’m from Slovenia.|Sem iz Slovenije.|Ja sam iz Slovenije.`,
+  g: { t: 'I am, you are|Jaz sem, ti si|Ja sam, ti si',
+    x: ['Stavek ima vedno osebo: I am Ana. Z »I« gre am, z you, we in they pa are. Kratko: I’m, you’re, we’re.',
+        'Rečenica uvijek ima lice: I am Ana. Uz „I“ ide am, a uz you, we i they ide are. Kratko: I’m, you’re, we’re.'],
+    e: `I am happy.|Vesel sem.|Sretan sam.
+You are my friend.|Ti si moj prijatelj.|Ti si moj prijatelj.
+We are from Bosnia.|Smo iz Bosne.|Mi smo iz Bosne.
+They are at home.|Oni so doma.|Oni su kod kuće.`,
+    q: `I ___ Ana.|am|are|is|Jaz sem Ana.|Ja sam Ana.
+You ___ my friend.|are|am|is|Ti si moj prijatelj.|Ti si moj prijatelj.
+We ___ from Slovenia.|are|am|is|Smo iz Slovenije.|Mi smo iz Slovenije.
+I ___ fine, thank you.|am|is|are|Dobro sem, hvala.|Dobro sam, hvala.
+They ___ my friends.|are|is|am|Oni so moji prijatelji.|Oni su moji prijatelji.
+How ___ you?|are|am|is|Kako si?|Kako si?` } },
+
+{ id: 2, t: 'My family|Moja družina|Moja porodica',
+  w: `mother|mama|mama
+father|oče|otac
+brother|brat|brat
+sister|sestra|sestra
+son|sin|sin
+daughter|hči|kćerka
+wife|žena|supruga
+husband|mož|suprug
+child|otrok|dijete
+grandmother|babica|nena
+grandfather|dedek|dedo
+family|družina|porodica`,
+  p: `This is my family.|To je moja družina.|Ovo je moja porodica.
+This is my brother.|To je moj brat.|Ovo je moj brat.
+Do you have children?|Ali imaš otroke?|Imaš li djece?
+I have a son and a daughter.|Imam sina in hčer.|Imam sina i kćerku.
+My sister is twenty.|Moja sestra je stara dvajset let.|Moja sestra ima dvadeset godina.
+Where is your mother?|Kje je tvoja mama?|Gdje je tvoja mama?`,
+  g: { t: 'He is, she is, it is|On je, ona je, ono je|On je, ona je, ono je',
+    x: ['Z he, she in it gre is. He je moški, she ženska, it pa stvar ali žival. Kratko: he’s, she’s, it’s.',
+        'Uz he, she i it ide is. He je muškarac, she žena, a it stvar ili životinja. Kratko: he’s, she’s, it’s.'],
+    e: `He is my father.|On je moj oče.|On je moj otac.
+She is my sister.|Ona je moja sestra.|Ona je moja sestra.
+It is a big house.|To je velika hiša.|To je velika kuća.
+My brother is at home.|Moj brat je doma.|Moj brat je kod kuće.`,
+    q: `She ___ my mother.|is|are|am|Ona je moja mama.|Ona je moja mama.
+He ___ my son.|is|am|are|On je moj sin.|On je moj sin.
+My sister is here. ___ is happy.|She|He|It|Moja sestra je tukaj. Vesela je.|Moja sestra je ovdje. Sretna je.
+This is my grandfather. ___ is old.|He|She|It|To je moj dedek. Star je.|Ovo je moj dedo. Star je.
+My parents ___ at home.|are|is|am|Moji starši so doma.|Moji roditelji su kod kuće.
+This is my car. ___ is new.|It|He|She|To je moj avto. Nov je.|Ovo je moje auto. Novo je.` } },
+
+{ id: 3, t: 'Numbers|Številke|Brojevi',
+  w: `one|ena|jedan
+two|dva|dva
+three|tri|tri
+four|štiri|četiri
+five|pet|pet
+six|šest|šest
+seven|sedem|sedam
+eight|osem|osam
+nine|devet|devet
+ten|deset|deset
+twenty|dvajset|dvadeset
+a hundred|sto|sto`,
+  p: `How old are you?|Koliko si star?|Koliko imaš godina?
+I’m thirty.|Star sem trideset let.|Imam trideset godina.
+I have two brothers.|Imam dva brata.|Imam dva brata.
+What’s your phone number?|Kakšna je tvoja telefonska številka?|Koji je tvoj broj telefona?
+There are five people.|Tam je pet ljudi.|Tamo je pet ljudi.
+It’s ten euros.|Stane deset evrov.|Košta deset eura.`,
+  g: { t: 'One book, two books|Ena knjiga, dve knjigi|Jedna knjiga, dvije knjige',
+    x: ['Za več stvari dodamo -s: two books. Po s, x, ch in sh dodamo -es: boxes. Posebne so children, men, women, people.',
+        'Za više stvari dodajemo -s: two books. Iza s, x, ch i sh dodajemo -es: boxes. Posebne su children, men, women, people.'],
+    e: `one book, three books|ena knjiga, tri knjige|jedna knjiga, tri knjige
+one box, two boxes|ena škatla, dve škatli|jedna kutija, dvije kutije
+one child, four children|en otrok, štirje otroci|jedno dijete, četvero djece
+one person, ten people|ena oseba, deset ljudi|jedna osoba, deset ljudi`,
+    q: `I have two ___.|sisters|sister|sisteres|Imam dve sestri.|Imam dvije sestre.
+We have three ___.|children|childs|child|Imamo tri otroke.|Imamo troje djece.
+There are five ___.|boxes|boxs|box|Tam je pet škatel.|Tamo je pet kutija.
+I have one ___.|brother|brothers|brotheres|Imam enega brata.|Imam jednog brata.
+Ten ___ are here.|people|person|peoples|Deset ljudi je tukaj.|Deset ljudi je ovdje.
+Two ___ are at home.|women|woman|womans|Dve ženski sta doma.|Dvije žene su kod kuće.` } },
+
+{ id: 4, t: 'Food and drink|Hrana in pijača|Hrana i piće',
+  w: `water|voda|voda
+bread|kruh|hljeb
+milk|mleko|mlijeko
+coffee|kava|kafa
+tea|čaj|čaj
+apple|jabolko|jabuka
+meat|meso|meso
+fish|riba|riba
+egg|jajce|jaje
+cheese|sir|sir
+breakfast|zajtrk|doručak
+dinner|večerja|večera`,
+  p: `I’m hungry.|Lačen sem.|Gladan sam.
+Can I get a coffee, please?|Lahko dobim kavo, prosim?|Mogu li dobiti kafu, molim?
+Can I see the menu, please?|Lahko vidim jedilni list, prosim?|Mogu li vidjeti jelovnik, molim?
+I don’t eat meat.|Ne jem mesa.|Ne jedem meso.
+The check, please.|Račun, prosim.|Račun, molim.
+This is very good.|To je zelo dobro.|Ovo je vrlo dobro.`,
+  g: { t: 'A, an, the|Člen: a, an, the|Član: a, an, the',
+    x: ['A in an pomenita »en«: a coffee, pred samoglasnikom an apple. The je za točno določeno stvar: the check. Pred water in bread ni a.',
+        'A i an znače „jedan“: a coffee, a ispred samoglasnika an apple. The je za tačno određenu stvar: the check. Ispred water i bread nema a.'],
+    e: `I have an apple.|Imam jabolko.|Imam jabuku.
+She wants a tea.|Ona želi čaj.|Ona želi čaj.
+The coffee is cold.|Kava je hladna.|Kafa je hladna.
+I drink water.|Pijem vodo.|Pijem vodu.`,
+    q: `I want ___ apple.|an|a|two|Želim jabolko.|Želim jabuku.
+She has ___ sister.|a|an|two|Ona ima sestro.|Ona ima sestru.
+This is ___ egg.|an|a|two|To je jajce.|Ovo je jaje.
+Where is ___ check, please?|the|an|two|Kje je račun, prosim?|Gdje je račun, molim?
+We have ___ big table.|a|an|two|Imamo veliko mizo.|Imamo veliki sto.
+He is eating ___ orange.|an|a|two|On je pomarančo.|On jede narandžu.` } },
+
+{ id: 5, t: 'At home|Doma|Kod kuće',
+  w: `house|hiša|kuća
+room|soba|soba
+kitchen|kuhinja|kuhinja
+bathroom|kopalnica|kupatilo
+bed|postelja|krevet
+table|miza|sto
+chair|stol|stolica
+door|vrata|vrata
+window|okno|prozor
+key|ključ|ključ
+garden|vrt|bašta
+light|luč|svjetlo`,
+  p: `Where is the bathroom?|Kje je kopalnica?|Gdje je kupatilo?
+The keys are on the table.|Ključi so na mizi.|Ključevi su na stolu.
+Please close the door.|Prosim, zapri vrata.|Molim te, zatvori vrata.
+Our house has a garden.|Naša hiša ima vrt.|Naša kuća ima baštu.
+There is a chair in the kitchen.|V kuhinji je stol.|U kuhinji je stolica.
+Turn off the light, please.|Ugasni luč, prosim.|Ugasi svjetlo, molim te.`,
+  g: { t: 'There is, there are|Tam je, tam so|Ima, nalazi se',
+    x: ['There is za eno stvar, there are za več. Nato povemo, kje: There is a bed in the room.',
+        'There is za jednu stvar, there are za više. Zatim kažemo gdje: There is a bed in the room.'],
+    e: `There is a bed in the room.|V sobi je postelja.|U sobi je krevet.
+There are two windows.|Tam sta dve okni.|Ima dva prozora.
+Is there a garden?|Ali je tam vrt?|Ima li bašta?
+There is no milk.|Mleka ni.|Nema mlijeka.`,
+    q: `There ___ a table in the kitchen.|is|are|am|V kuhinji je miza.|U kuhinji je sto.
+There ___ four chairs.|are|is|am|Tam so štirje stoli.|Ima četiri stolice.
+___ there a bathroom here?|Is|Are|Am|Ali je tukaj kopalnica?|Ima li ovdje kupatilo?
+There ___ three rooms in the house.|are|is|am|V hiši so tri sobe.|U kući su tri sobe.
+___ there any eggs?|Are|Is|Am|Ali je kaj jajc?|Ima li jaja?
+There ___ a key on the table.|is|are|am|Na mizi je ključ.|Na stolu je ključ.` } },
+
+{ id: 6, t: 'Time and days|Čas in dnevi|Vrijeme i dani',
+  w: `today|danes|danas
+tomorrow|jutri|sutra
+yesterday|včeraj|jučer
+Monday|ponedeljek|ponedjeljak
+Wednesday|sreda|srijeda
+Friday|petek|petak
+Sunday|nedelja|nedjelja
+week|teden|sedmica
+month|mesec|mjesec
+year|leto|godina
+hour|ura|sat
+morning|jutro|jutro`,
+  p: `What time is it?|Koliko je ura?|Koliko je sati?
+It’s eight o’clock.|Ura je osem.|Osam je sati.
+See you tomorrow.|Se vidimo jutri.|Vidimo se sutra.
+Today is Monday.|Danes je ponedeljek.|Danas je ponedjeljak.
+I’m free on Friday.|V petek imam čas.|U petak imam vremena.
+The meeting is at ten.|Sestanek je ob desetih.|Sastanak je u deset.`,
+  g: { t: 'At, on, in|Predlogi: at, on, in|Prijedlozi: at, on, in',
+    x: ['At za uro: at eight. On za dan: on Monday. In za mesec, leto in del dneva: in May, in the morning. Ponoči je at night.',
+        'At za sat: at eight. On za dan: on Monday. In za mjesec, godinu i dio dana: in May, in the morning. Noću je at night.'],
+    e: `The bus is at seven.|Avtobus je ob sedmih.|Autobus je u sedam.
+We work on Monday.|V ponedeljek delamo.|U ponedjeljak radimo.
+It is cold in January.|Januarja je mraz.|U januaru je hladno.
+I drink coffee in the morning.|Zjutraj pijem kavo.|Ujutro pijem kafu.`,
+    q: `I am free ___ Friday.|on|at|in|V petek imam čas.|U petak imam vremena.
+The lesson is ___ nine o’clock.|at|on|in|Ura je ob devetih.|Čas je u devet sati.
+My birthday is ___ May.|in|on|at|Rojstni dan imam maja.|Rođendan mi je u maju.
+I drink tea ___ the morning.|in|at|on|Zjutraj pijem čaj.|Ujutro pijem čaj.
+See you ___ Sunday.|on|in|at|Se vidimo v nedeljo.|Vidimo se u nedjelju.
+He works ___ night.|at|on|in|On dela ponoči.|On radi noću.` } },
+
+{ id: 7, t: 'My day|Moj dan|Moj dan',
+  w: `wake up|zbuditi se|probuditi se
+eat|jesti|jesti
+drink|piti|piti
+go|iti|ići
+work|delati|raditi
+read|brati|čitati
+write|pisati|pisati
+sleep|spati|spavati
+cook|kuhati|kuhati
+learn|učiti se|učiti
+always|vedno|uvijek
+never|nikoli|nikad`,
+  p: `I wake up at six.|Zbudim se ob šestih.|Budim se u šest.
+I drive to work.|V službo se vozim z avtom.|Na posao idem autom.
+She works every day.|Ona dela vsak dan.|Ona radi svaki dan.
+Do you speak English?|Ali govoriš angleško?|Govoriš li engleski?
+I’m learning English.|Učim se angleško.|Učim engleski.
+I never drink coffee at night.|Ponoči nikoli ne pijem kave.|Noću nikad ne pijem kafu.`,
+  g: { t: 'I work, he works|Jaz delam, on dela|Ja radim, on radi',
+    x: ['Pri he, she, it dodamo -s: he works. Zanikamo z don’t, pri he, she, it z doesn’t. Takrat -s izgine: she doesn’t work.',
+        'Uz he, she, it dodajemo -s: he works. Negiramo sa don’t, a uz he, she, it sa doesn’t. Tada -s nestaje: she doesn’t work.'],
+    e: `I read every day.|Berem vsak dan.|Čitam svaki dan.
+He reads every day.|On bere vsak dan.|On čita svaki dan.
+I don’t eat fish.|Ne jem rib.|Ne jedem ribu.
+She doesn’t eat fish.|Ona ne je rib.|Ona ne jede ribu.`,
+    q: `She ___ in a store.|works|work|working|Ona dela v trgovini.|Ona radi u prodavnici.
+I ___ coffee every day.|drink|drinks|drinking|Vsak dan pijem kavo.|Svaki dan pijem kafu.
+They ___ speak English.|don’t|doesn’t|isn’t|Oni ne govorijo angleško.|Oni ne govore engleski.
+He ___ like tea.|doesn’t|don’t|aren’t|On ne mara čaja.|On ne voli čaj.
+My father ___ dinner.|cooks|cook|cooking|Moj oče kuha večerjo.|Moj otac kuha večeru.
+___ you read books?|Do|Does|Is|Ali bereš knjige?|Čitaš li knjige?` } },
+
+{ id: 8, t: 'Shopping|Nakupovanje|Kupovina',
+  w: `store|trgovina|prodavnica
+price|cena|cijena
+money|denar|novac
+cheap|poceni|jeftino
+expensive|drago|skupo
+buy|kupiti|kupiti
+pay|plačati|platiti
+card|kartica|kartica
+bag|vrečka|kesa
+shirt|srajca|košulja
+shoes|čevlji|cipele
+size|velikost|veličina`,
+  p: `How much is this?|Koliko stane to?|Koliko ovo košta?
+Can I pay with a card?|Lahko plačam s kartico?|Mogu li platiti karticom?
+I’m just looking, thanks.|Samo gledam, hvala.|Samo gledam, hvala.
+Do you have a bigger size?|Imate večjo velikost?|Imate li veći broj?
+It’s too expensive.|Predrago je.|Preskupo je.
+I’ll take it.|Vzel bom to.|Uzet ću ovo.`,
+  g: { t: 'This, that, these, those|Ta, tisti, ti, tisti|Ovaj, onaj, ovi, oni',
+    x: ['Blizu: this za eno stvar, these za več. Daleč: that za eno stvar, those za več.',
+        'Blizu: this za jednu stvar, these za više. Daleko: that za jednu stvar, those za više.'],
+    e: `This bag is cheap.|Ta vrečka je poceni.|Ova kesa je jeftina.
+These shoes are new.|Ti čevlji so novi.|Ove cipele su nove.
+That store is closed.|Tista trgovina je zaprta.|Ona prodavnica je zatvorena.
+Those shirts are nice.|Tiste srajce so lepe.|One košulje su lijepe.`,
+    q: `How much are ___ shoes here?|these|this|that|Koliko stanejo ti čevlji?|Koliko koštaju ove cipele?
+___ shirt here is too big.|This|These|Those|Ta srajca je prevelika.|Ova košulja je prevelika.
+Look at ___ houses over there.|those|that|this|Poglej tiste hiše tam.|Pogledaj one kuće tamo.
+___ store over there is new.|That|Those|These|Tista trgovina tam je nova.|Ona prodavnica tamo je nova.
+How much ___ this bag?|is|are|do|Koliko stane ta vrečka?|Koliko košta ova kesa?
+How much ___ those shirts?|are|is|does|Koliko stanejo tiste srajce?|Koliko koštaju one košulje?` } },
+
+{ id: 9, t: 'Travel|Potovanje|Putovanje',
+  w: `airport|letališče|aerodrom
+train|vlak|voz
+bus|avtobus|autobus
+ticket|vozovnica|karta
+passport|potni list|pasoš
+street|ulica|ulica
+left|levo|lijevo
+right|desno|desno
+near|blizu|blizu
+far|daleč|daleko
+beach|plaža|plaža
+suitcase|kovček|kofer`,
+  p: `Where is the train station?|Kje je železniška postaja?|Gdje je željeznička stanica?
+One ticket to London, please.|Eno vozovnico do Londona, prosim.|Jednu kartu za London, molim.
+Go straight and turn left.|Pojdite naravnost in zavijte levo.|Idite pravo i skrenite lijevo.
+I have a reservation.|Imam rezervacijo.|Imam rezervaciju.
+When does the bus leave?|Kdaj odpelje avtobus?|Kada polazi autobus?
+Can you help me, please?|Mi lahko pomagate, prosim?|Možete li mi pomoći, molim?`,
+  g: { t: 'Can, can’t|Znam, morem, smem|Znam, mogu, smijem',
+    x: ['Can pomeni znam ali lahko, can’t pa ne morem ali ne smem. Enako za vse osebe. Vprašanje: Can you help me?',
+        'Can znači znam ili mogu, a can’t ne mogu ili ne smijem. Isto za sva lica. Pitanje: Can you help me?'],
+    e: `I can speak English.|Znam govoriti angleško.|Znam govoriti engleski.
+She can drive.|Ona zna voziti.|Ona zna voziti.
+Can I sit here?|Lahko sedem sem?|Mogu li sjesti ovdje?
+We can’t find the hotel.|Ne najdemo hotela.|Ne možemo naći hotel.`,
+    q: `She can ___ English.|speak|speaks|to speak|Ona zna govoriti angleško.|Ona zna govoriti engleski.
+___ I pay with a card?|Can|Am|Does|Lahko plačam s kartico?|Mogu li platiti karticom?
+He ___ swim very well.|can|cans|is|On zna zelo dobro plavati.|On zna vrlo dobro plivati.
+I ___ find my passport. Help me!|can’t|don’t can|not can|Ne najdem potnega lista. Pomagaj mi!|Ne mogu naći pasoš. Pomozi mi!
+Can you ___ me, please?|help|helps|helping|Mi lahko pomagaš, prosim?|Možeš li mi pomoći, molim?
+Where can we ___ tickets?|buy|buying|to buy|Kje lahko kupimo vozovnice?|Gdje možemo kupiti karte?` } },
+
+{ id: 10, t: 'At work|V službi|Na poslu',
+  w: `job|služba|posao
+office|pisarna|kancelarija
+boss|šef|šef
+coworker|sodelavec|kolega
+meeting|sestanek|sastanak
+break|odmor|pauza
+warehouse|skladišče|skladište
+truck|tovornjak|kamion
+order|naročilo|narudžba
+start|začeti|početi
+finish|končati|završiti
+help|pomagati|pomoći`,
+  p: `What do you do?|Kaj delaš po poklicu?|Čime se baviš?
+I work in a warehouse.|Delam v skladišču.|Radim u skladištu.
+I start at seven.|Delati začnem ob sedmih.|Počinjem raditi u sedam.
+Can you say that again?|Lahko to poveste še enkrat?|Možete li to reći još jednom?
+I’m busy right now.|Trenutno sem zaseden.|Trenutno sam zauzet.
+The truck is here.|Tovornjak je tukaj.|Kamion je ovdje.`,
+  g: { t: 'I am working|Zdaj delam|Sada radim',
+    x: ['Za to, kar se dogaja zdaj: am, is ali are in glagol z -ing. I work every day, I’m working now.',
+        'Za ono što se dešava sada: am, is ili are i glagol sa -ing. I work every day, I’m working now.'],
+    e: `I am working now.|Zdaj delam.|Sada radim.
+She is writing an email.|Ona piše e-pošto.|Ona piše e-mail.
+They are having a break.|Imajo odmor.|Oni su na pauzi.
+Are you listening?|Ali poslušaš?|Slušaš li?`,
+    q: `I am ___ now.|working|work|works|Zdaj delam.|Sada radim.
+He ___ reading an order.|is|are|am|On bere naročilo.|On čita narudžbu.
+They are ___ a truck.|driving|drive|drives|Oni vozijo tovornjak.|Oni voze kamion.
+What are you ___?|doing|do|does|Kaj delaš?|Šta radiš?
+We ___ waiting for the boss.|are|is|am|Čakamo šefa.|Čekamo šefa.
+She ___ in an office every day.|works|is working|working|Ona vsak dan dela v pisarni.|Ona svaki dan radi u kancelariji.` } },
+
+{ id: 11, t: 'At the doctor|Pri zdravniku|Kod doktora',
+  w: `head|glava|glava
+hand|roka|ruka
+leg|noga|noga
+back|hrbet|leđa
+stomach|trebuh|stomak
+tooth|zob|zub
+pain|bolečina|bol
+sick|bolan|bolestan
+tired|utrujen|umoran
+medicine|zdravilo|lijek
+pharmacy|lekarna|apoteka
+hospital|bolnišnica|bolnica`,
+  p: `I need a doctor.|Potrebujem zdravnika.|Treba mi doktor.
+I have a headache.|Boli me glava.|Boli me glava.
+My back hurts.|Boli me hrbet.|Bole me leđa.
+I’m allergic to nuts.|Alergičen sem na oreščke.|Alergičan sam na orašaste plodove.
+Where is the nearest pharmacy?|Kje je najbližja lekarna?|Gdje je najbliža apoteka?
+Call an ambulance, please!|Pokličite rešilca, prosim!|Pozovite hitnu pomoć, molim vas!`,
+  g: { t: 'I have, she has|Imam, ona ima|Imam, ona ima',
+    x: ['Have pomeni imeti, pri he, she, it je has. Vprašanje je z do ali does, potem pa spet have: Does she have time?',
+        'Have znači imati, a uz he, she, it je has. Pitanje je sa do ili does, a onda opet have: Does she have time?'],
+    e: `I have a cold.|Prehlajen sem.|Prehlađen sam.
+She has a fever.|Ona ima vročino.|Ona ima temperaturu.
+Do you have any pain?|Ali vas kaj boli?|Boli li vas nešto?
+He doesn’t have time.|On nima časa.|On nema vremena.`,
+    q: `She ___ a headache.|has|have|having|Boli jo glava.|Boli je glava.
+I ___ an appointment at ten.|have|has|am|Naročen sem ob desetih.|Imam termin u deset.
+___ you have any medicine?|Do|Does|Are|Ali imate kakšno zdravilo?|Imate li neki lijek?
+He doesn’t ___ a fever.|have|has|having|On nima vročine.|On nema temperaturu.
+My son ___ a toothache.|has|have|is|Mojega sina boli zob.|Mog sina boli zub.
+___ she have an allergy?|Does|Do|Is|Ali ima ona alergijo?|Ima li ona alergiju?` } },
+
+{ id: 12, t: 'Yesterday|Včeraj|Jučer',
+  w: `was|je bil|bio je
+went|je šel|išao je
+had|je imel|imao je
+saw|je videl|vidio je
+bought|je kupil|kupio je
+ate|je jedel|jeo je
+last week|prejšnji teden|prošle sedmice
+weekend|vikend|vikend
+rain|dež|kiša
+sun|sonce|sunce
+sea|morje|more
+vacation|dopust|odmor`,
+  p: `What did you do yesterday?|Kaj si delal včeraj?|Šta si radio jučer?
+I was at home.|Bil sem doma.|Bio sam kod kuće.
+We went to the sea.|Šli smo na morje.|Išli smo na more.
+The weather was nice.|Vreme je bilo lepo.|Vrijeme je bilo lijepo.
+I bought new shoes.|Kupil sem nove čevlje.|Kupio sam nove cipele.
+Did you like the movie?|Ti je bil film všeč?|Je li ti se film svidio?`,
+  g: { t: 'I worked, I went|Delal sem, šel sem|Radio sam, išao sam',
+    x: ['Za preteklost dodamo -ed: worked. Nekateri glagoli so posebni: go, went; have, had. Vprašanje je z did, zanikanje z didn’t.',
+        'Za prošlost dodajemo -ed: worked. Neki glagoli su posebni: go, went; have, had. Pitanje je sa did, negacija sa didn’t.'],
+    e: `I worked yesterday.|Včeraj sem delal.|Jučer sam radio.
+She went home.|Šla je domov.|Otišla je kući.
+We were tired.|Bili smo utrujeni.|Bili smo umorni.
+I didn’t see him.|Nisem ga videl.|Nisam ga vidio.`,
+    q: `Yesterday I ___ to the beach.|went|go|goes|Včeraj sem šel na plažo.|Jučer sam išao na plažu.
+She ___ at home last week.|was|were|is|Prejšnji teden je bila doma.|Prošle sedmice je bila kod kuće.
+They ___ very tired yesterday.|were|was|are|Včeraj so bili zelo utrujeni.|Jučer su bili vrlo umorni.
+We ___ dinner last night.|cooked|cook|cooking|Sinoči smo kuhali večerjo.|Sinoć smo kuhali večeru.
+Did you ___ the sea?|see|saw|seeing|Si videl morje?|Jesi li vidio more?
+I ___ buy the ticket yesterday.|didn’t|don’t|wasn’t|Včeraj nisem kupil vozovnice.|Jučer nisam kupio kartu.` } }
+];
+</script>
+<script>
+// Warehouse line: talking to truck drivers, loading and unloading.
+// Same format as content.js, plus d (conversation): driver says | slovensko | bosanski | you answer | slovensko | bosanski
+UNITS.push(
+{ id: 101, line: 'work', t: 'Driver check-in|Prihod voznika|Dolazak vozača',
+  w: `driver|voznik|vozač
+truck|tovornjak|kamion
+trailer|prikolica|prikolica
+license plate|registrska tablica|registarska tablica
+gate|vhod|kapija
+reception|prijavnica|prijavnica
+documents|dokumenti|papiri
+order number|številka naročila|broj narudžbe
+customer|kupec|kupac
+company|podjetje|firma
+loading|naklad|utovar
+unloading|razklad|istovar`,
+  p: `What’s your order number?|Kakšna je številka naročila?|Koji je broj narudžbe?
+Loading or unloading?|Naklad ali razklad?|Utovar ili istovar?
+Which customer?|Kateri kupec?|Koji kupac?
+Your papers, please.|Vaše papirje, prosim.|Vaše papire, molim.
+Go to reception first.|Najprej pojdite v prijavnico.|Prvo idite na prijavnicu.
+What’s your license plate number?|Kakšna je vaša registrska številka?|Koji je broj vaše tablice?
+Where are you going?|Kam peljete?|Kuda vozite?
+One moment, please.|Trenutek, prosim.|Trenutak, molim.
+Your order isn’t ready yet.|Vaše naročilo še ni pripravljeno.|Vaša narudžba još nije spremna.
+Come back with the papers.|Vrnite se s papirji.|Vratite se s papirima.
+Do you speak English?|Govorite angleško?|Govorite li engleski?
+You’re in the right place.|Na pravem mestu ste.|Na pravom ste mjestu.`,
+  g: { t: 'Questions: where, what, which|Vprašanja: kje, kaj, kateri|Pitanja: gdje, šta, koji',
+    x: ['Vprašalnica je na začetku: Where are you from? Pri drugih glagolih dodamo do ali does: What do you need?',
+        'Upitna riječ je na početku: Where are you from? Kod drugih glagola dodajemo do ili does: What do you need?'],
+    e: `Where are you from?|Od kod ste?|Odakle ste?
+What do you need?|Kaj potrebujete?|Šta vam treba?
+Which truck is yours?|Kateri tovornjak je vaš?|Koji kamion je vaš?
+Who is the driver?|Kdo je voznik?|Ko je vozač?`,
+    q: `Where ___ you from?|are|do|is|Od kod ste?|Odakle ste?
+What ___ you need?|do|are|is|Kaj potrebujete?|Šta vam treba?
+___ truck is yours, the red or the white one?|Which|Who|When|Kateri tovornjak je vaš, rdeči ali beli?|Koji kamion je vaš, crveni ili bijeli?
+___ is the driver of this truck?|Who|Where|When|Kdo je voznik tega tovornjaka?|Ko je vozač ovog kamiona?
+Which customer ___ you loading for?|are|do|does|Za katerega kupca nakladate?|Za kojeg kupca tovarite?
+Where ___ he have the documents?|does|is|do|Kje ima dokumente?|Gdje su mu papiri?` },
+  d: `Hello, I’m here for loading.|Zdravo, prišel sem na naklad.|Zdravo, došao sam na utovar.|Hello. What’s your order number?|Zdravo. Kakšna je številka vašega naročila?|Zdravo. Koji je broj vaše narudžbe?
+I don’t know. I only have the customer name.|Ne vem. Imam samo ime kupca.|Ne znam. Imam samo ime kupca.|No problem. Which customer?|Ni problema. Kateri kupec je?|Nema problema. Koji je kupac?
+Where do I get the papers?|Kje dobim papirje?|Gdje dobijem papire?|At reception, next to the gate.|V prijavnici, zraven vhoda.|Na prijavnici, pored kapije.
+Is my order ready?|Je moje naročilo pripravljeno?|Je li moja narudžba spremna?|Yes, your goods are ready.|Da, vaše blago je pripravljeno.|Da, vaša roba je spremna.
+Thank you. I have the papers now.|Hvala. Zdaj imam papirje.|Hvala. Sada imam papire.|Good. We can start loading.|Dobro. Lahko začnemo z nakladom.|Dobro. Možemo početi utovar.` },
+
+{ id: 102, line: 'work', t: 'Waiting and parking|Čakanje in parkiranje|Čekanje i parkiranje',
+  w: `wait|čakati|čekati
+park|parkirati|parkirati
+parking lot|parkirišče|parking
+line|vrsta|red
+minute|minuta|minuta
+half an hour|pol ure|pola sata
+late|pozen|kasno
+early|zgodaj|rano
+busy|zaseden|zauzet
+free|prost|slobodan
+move|premakniti|pomjeriti
+engine|motor|motor`,
+  p: `Wait here, please.|Počakajte tukaj, prosim.|Sačekajte ovdje, molim.
+Wait 30 minutes, please.|Počakajte 30 minut, prosim.|Sačekajte 30 minuta, molim.
+All ramps are busy.|Vse rampe so zasedene.|Sve rampe su zauzete.
+You’re next.|Vi ste naslednji.|Vi ste sljedeći.
+I’ll call you.|Poklical vas bom.|Pozvat ću vas.
+Park over there, please.|Parkirajte tam, prosim.|Parkirajte tamo, molim.
+You can’t park here.|Tukaj ne smete parkirati.|Ovdje ne smijete parkirati.
+Move your truck, please.|Premaknite tovornjak, prosim.|Pomjerite kamion, molim.
+Turn off the engine, please.|Ugasnite motor, prosim.|Ugasite motor, molim.
+Two trucks are ahead of you.|Pred vami sta dva tovornjaka.|Ispred vas su dva kamiona.
+We load until six.|Nakladamo do šestih.|Tovarimo do šest.
+You’re late. Come back tomorrow.|Prepozni ste. Vrnite se jutri.|Zakasnili ste. Vratite se sutra.`,
+  g: { t: 'Have to, can|Morati, smeti|Morati, smjeti',
+    x: ['Have to pomeni moram, pri he in she je has to. Can’t pomeni ne smeš, don’t have to pa »ni treba«.',
+        'Have to znači moram, a uz he i she je has to. Can’t znači ne smiješ, a don’t have to „ne moraš“.'],
+    e: `You have to wait here.|Tukaj morate počakati.|Morate čekati ovdje.
+He has to move the truck.|On mora premakniti tovornjak.|On mora pomjeriti kamion.
+You can’t park here.|Tukaj ne smete parkirati.|Ovdje ne smijete parkirati.
+You don’t have to wait.|Ni vam treba čakati.|Ne morate čekati.`,
+    q: `You ___ wait, all ramps are busy.|have to|has to|don’t have to|Morate počakati, vse rampe so zasedene.|Morate čekati, sve rampe su zauzete.
+He ___ move his truck.|has to|have to|having to|On mora premakniti tovornjak.|On mora pomjeriti kamion.
+You ___ park at the gate, it is not allowed.|can’t|can|have to|Pri vhodu ne smete parkirati, ni dovoljeno.|Na kapiji ne smijete parkirati, nije dozvoljeno.
+The ramp is free, you ___ wait.|don’t have to|have to|has to|Rampa je prosta, ni vam treba čakati.|Rampa je slobodna, ne morate čekati.
+You ___ go now, ramp two is free.|can|can’t|cans|Zdaj lahko greste, rampa dva je prosta.|Sada možete ići, rampa dva je slobodna.
+How long do I ___ wait?|have to|has to|can|Kako dolgo moram čakati?|Koliko dugo moram čekati?` },
+  d: `How long do I have to wait?|Kako dolgo moram čakati?|Koliko dugo moram čekati?|About half an hour.|Približno pol ure.|Oko pola sata.
+Can I park here?|Lahko parkiram tukaj?|Mogu li parkirati ovdje?|No, park over there, please.|Ne, parkirajte tam, prosim.|Ne, parkirajte tamo, molim.
+How do I know when it’s my turn?|Kako bom vedel, kdaj sem na vrsti?|Kako ću znati kad sam na redu?|I’ll call you on your phone.|Poklical vas bom po telefonu.|Pozvat ću vas na telefon.
+Is there a toilet here?|Je tukaj stranišče?|Ima li ovdje toalet?|Yes, inside, on the left.|Da, notri, na levi.|Da, unutra, lijevo.
+It’s almost six. Can you still load me?|Skoraj šest je. Me lahko še naložite?|Skoro je šest. Možete li me još natovariti?|Sorry, we’re closing. Come tomorrow at six.|Žal zapiramo. Pridite jutri ob šestih.|Žao mi je, zatvaramo. Dođite sutra u šest.` },
+
+{ id: 103, line: 'work', t: 'At the ramp|Na rampi|Na rampi',
+  w: `ramp|rampa|rampa
+back up|zapeljati vzvratno|voziti unazad
+forward|naprej|naprijed
+slowly|počasi|polako
+stop|ustaviti|stati
+straight|naravnost|pravo
+parking brake|ročna zavora|ručna kočnica
+wheel chocks|zagozde za kolesa|podmetači za točkove
+trailer doors|vrata prikolice|vrata prikolice
+curtain|cerada|cerada
+open|odpreti|otvoriti
+close|zapreti|zatvoriti`,
+  p: `Go to ramp three.|Pojdite na rampo tri.|Idite na rampu tri.
+Open the doors first.|Najprej odprite vrata.|Prvo otvorite vrata.
+Back up slowly.|Počasi zapeljite vzvratno.|Polako vozite unazad.
+A little to the left.|Malo bolj levo.|Malo ulijevo.
+One more meter.|Še en meter.|Još jedan metar.
+Stop! That’s good.|Stoj! Tako je dobro.|Stop! Tako je dobro.
+Go forward. Try again.|Zapeljite naprej. Poskusite znova.|Idite naprijed. Pokušajte ponovo.
+Set the parking brake, please.|Zategnite ročno zavoro, prosim.|Povucite ručnu kočnicu, molim.
+Use the wheel chocks, please.|Namestite zagozde pod kolesa, prosim.|Stavite podmetače pod točkove, molim.
+Open the curtain on the right.|Odprite cerado na desni.|Otvorite ceradu s desne strane.
+Your trailer is too low.|Vaša prikolica je prenizka.|Vaša prikolica je preniska.
+Go to another ramp, please.|Pojdite na drugo rampo, prosim.|Idite na drugu rampu, molim.`,
+  g: { t: 'Giving instructions|Dajanje navodil|Davanje uputa',
+    x: ['Navodilo je samo glagol: Stop. Open the doors. Prepoved je z don’t: Don’t move. S please je vljudno.',
+        'Uputa je samo glagol: Stop. Open the doors. Zabrana je sa don’t: Don’t move. Uz please je ljubazno.'],
+    e: `Open the doors, please.|Odprite vrata, prosim.|Otvorite vrata, molim.
+Don’t move the truck.|Ne premikajte tovornjaka.|Ne pomjerajte kamion.
+Turn right after the gate.|Za vhodom zavijte desno.|Iza kapije skrenite desno.
+Don’t open the doors yet.|Ne odpirajte še vrat.|Ne otvarajte još vrata.`,
+    q: `___ the doors, please.|Open|Opens|Opening|Odprite vrata, prosim.|Otvorite vrata, molim.
+___ move! There is a man behind the truck.|Don’t|Doesn’t|Not|Ne premikajte! Za tovornjakom je človek.|Ne pomjerajte! Iza kamiona je čovjek.
+Please ___ up slowly.|back|backing|backs|Prosim, zapeljite počasi vzvratno.|Molim vas, vozite polako unazad.
+___ to ramp number five.|Go|Goes|Going|Pojdite na rampo številka pet.|Idite na rampu broj pet.
+Don’t ___ the engine.|start|starts|starting|Ne zaganjajte motorja.|Ne palite motor.
+___ the parking brake, please.|Set|Sets|Setting|Zategnite ročno zavoro, prosim.|Povucite ručnu kočnicu, molim.` },
+  d: `Which ramp do I go to?|Na katero rampo grem?|Na koju rampu idem?|Ramp three, on the right.|Rampa tri, na desni.|Rampa tri, desno.
+Is this good?|Je tako dobro?|Je li ovako dobro?|One more meter, slowly. Stop!|Še en meter, počasi. Stoj!|Još jedan metar, polako. Stop!
+Do I open the doors now?|Zdaj odprem vrata?|Otvaram li sada vrata?|Yes, open them first.|Da, najprej jih odprite.|Da, prvo ih otvorite.
+Can I stay in the cab?|Lahko ostanem v kabini?|Mogu li ostati u kabini?|No, turn off the engine and get out, please.|Ne, prosim, izstopite in ugasnite motor.|Ne, molim vas, izađite i ugasite motor.
+My trailer is very low. Is this ramp okay?|Moja prikolica je zelo nizka. Je ta rampa v redu?|Moja prikolica je vrlo niska. Je li ova rampa u redu?|No, you need another ramp.|Ne, potrebujete drugo rampo.|Ne, treba vam druga rampa.` },
+
+{ id: 104, line: 'work', t: 'Unloading|Razkladanje|Istovar',
+  w: `pallet|paleta|paleta
+box|škatla|kutija
+goods|blago|roba
+forklift|viličar|viljuškar
+pallet jack|ročni paletni viličar|paletar
+unload|razložiti|istovariti
+count|prešteti|prebrojati
+check|preveriti|provjeriti
+empty|prazen|prazan
+full|poln|pun
+heavy|težek|težak
+weight|teža|težina`,
+  p: `How many pallets do you have?|Koliko palet imate?|Koliko paleta imate?
+What do you have for us?|Kaj imate za nas?|Šta imate za nas?
+I need to count the pallets.|Prešteti moram palete.|Moram prebrojati palete.
+Is that everything?|Je to vse?|Je li to sve?
+One pallet is missing.|Ena paleta manjka.|Jedna paleta nedostaje.
+We’re done.|Končali smo.|Završili smo.
+Take off the straps, please.|Odstranite trakove, prosim.|Skinite gurtne, molim.
+We unload from the back.|Razkladamo od zadaj.|Istovaramo sa zadnje strane.
+We unload from the side.|Razkladamo s strani.|Istovaramo sa strane.
+These pallets aren’t for us.|Te palete niso za nas.|Ove palete nisu za nas.
+The papers say twenty pallets.|Na papirjih piše dvajset palet.|Na papirima piše dvadeset paleta.
+Do you want empty pallets?|Želite prazne palete?|Želite li prazne palete?`,
+  g: { t: 'How many, how much|Koliko: how many, how much|Koliko: how many, how much',
+    x: ['How many za stvari, ki jih štejemo: How many pallets? How much za ostalo: How much space? Goods je vedno množina.',
+        'How many za stvari koje brojimo: How many pallets? How much za ostalo: How much space? Goods je uvijek množina.'],
+    e: `How many boxes are there?|Koliko škatel je?|Koliko ima kutija?
+How much space do you have?|Koliko prostora imate?|Koliko imate mjesta?
+How much does it weigh?|Koliko tehta?|Koliko je teško?
+The goods are on the truck.|Blago je na tovornjaku.|Roba je na kamionu.`,
+    q: `How ___ pallets do you have?|many|much|long|Koliko palet imate?|Koliko paleta imate?
+How ___ time do we have?|much|many|old|Koliko časa imamo?|Koliko imamo vremena?
+The goods ___ ready.|are|is|am|Blago je pripravljeno.|Roba je spremna.
+How ___ does this pallet weigh?|much|many|far|Koliko tehta ta paleta?|Koliko je teška ova paleta?
+How many ___ are on the truck?|boxes|box|boxs|Koliko škatel je na tovornjaku?|Koliko je kutija na kamionu?
+There ___ twenty pallets on the papers.|are|is|be|Na papirjih je dvajset palet.|Na papirima je dvadeset paleta.` },
+  d: `Good morning. I have a delivery for you.|Dobro jutro. Za vas imam dostavo.|Dobro jutro. Imam dostavu za vas.|Good morning. How many pallets do you have?|Dobro jutro. Koliko palet imate?|Dobro jutro. Koliko paleta imate?
+Twelve pallets for you. The others are for another customer.|Dvanajst palet za vas. Druge so za drugega kupca.|Dvanaest paleta za vas. Ostale su za drugog kupca.|Okay. Which pallets are ours?|V redu. Katere palete so naše?|U redu. Koje palete su naše?
+The first twelve, at the back.|Prvih dvanajst, zadaj.|Prvih dvanaest, pozadi.|Good, we’ll unload from the back.|Dobro, razkladali bomo od zadaj.|Dobro, istovarit ćemo sa zadnje strane.
+Do I have to help?|Moram pomagati?|Moram li pomagati?|No, just take off the straps, please.|Ne, samo trakove odstranite, prosim.|Ne, samo skinite gurtne, molim.
+Is everything okay?|Je vse v redu?|Je li sve u redu?|No, one pallet is missing.|Ne, ena paleta manjka.|Ne, jedna paleta nedostaje.` },
+
+{ id: 105, line: 'work', t: 'Loading|Nakladanje|Utovar',
+  w: `load|naložiti|natovariti
+space|prostor|mjesto
+straps|povezovalni trakovi|gurtne
+secure|zavarovati|osigurati
+first|prvi|prvi
+last|zadnji|zadnji
+side|stran|strana
+middle|sredina|sredina
+double pallet|dvojna paleta|dupla paleta
+stack|zložiti eno na drugo|složiti jedno na drugo
+meter|meter|metar
+ready|pripravljen|spreman`,
+  p: `How much space do you have?|Koliko prostora imate?|Koliko imate mjesta?
+What goes first?|Kaj gre najprej?|Šta ide prvo?
+What’s your last stop?|Katera je vaša zadnja postaja?|Koja vam je zadnja stanica?
+You get 33 pallets.|Dobite 33 palet.|Dobijate 33 palete.
+Strap the load, please.|Pritrdite tovor, prosim.|Vežite teret, molim.
+We’re done. Close the doors.|Končali smo. Zaprite vrata.|Završili smo. Zatvorite vrata.
+Can we stack these?|Lahko te zložimo eno na drugo?|Možemo li ove složiti jednu na drugu?
+Don’t stack this pallet.|Na to paleto ne dajajte ničesar.|Na ovu paletu ne stavljajte ništa.
+Heavy pallets go in front.|Težke palete gredo naprej.|Teške palete idu naprijed.
+Two pallets side by side.|Dve paleti drugo ob drugi.|Dvije palete jednu pored druge.
+There’s no more space.|Ni več prostora.|Nema više mjesta.
+Do you have enough straps?|Imate dovolj trakov?|Imate li dovoljno gurtni?`,
+  g: { t: 'We will load|Naložili bomo|Tovarit ćemo',
+    x: ['Za prihodnost damo will pred glagol, enako za vse osebe. Kratko: I’ll, we’ll. Zanikanje je won’t.',
+        'Za budućnost stavljamo will ispred glagola, isto za sva lica. Kratko: I’ll, we’ll. Negacija je won’t.'],
+    e: `We will start in ten minutes.|Začnemo čez deset minut.|Počinjemo za deset minuta.
+I’ll help you.|Pomagal vam bom.|Pomoći ću vam.
+It won’t fit.|Ne bo šlo noter.|Neće stati.
+Will you load from the side?|Boste nakladali s strani?|Hoćete li tovariti sa strane?`,
+    q: `We ___ start in ten minutes.|will|are|do|Začeli bomo čez deset minut.|Počet ćemo za deset minuta.
+He will ___ at the ramp.|wait|waits|waiting|Čakal bo na rampi.|Čekat će na rampi.
+This pallet ___ fit, it is too high.|won’t|will|isn’t|Ta paleta ne bo šla noter, previsoka je.|Ova paleta neće stati, previsoka je.
+___ you load from the side?|Will|Are|Is|Boste nakladali s strani?|Hoćete li tovariti sa strane?
+I ___ call you when we finish.|will|am|did|Poklical vas bom, ko končamo.|Pozvat ću vas kad završimo.
+We will ___ the heavy pallets first.|load|loads|loading|Najprej bomo naložili težke palete.|Prvo ćemo natovariti teške palete.` },
+  d: `How many pallets do I get?|Koliko palet dobim?|Koliko paleta dobijam?|Thirty-three. Do you have enough space?|Triintrideset. Imate dovolj prostora?|Trideset tri. Imate li dovoljno mjesta?
+Yes, the trailer is empty.|Da, prikolica je prazna.|Da, prikolica je prazna.|Good. What do you want to load first?|Dobro. Kaj želite naložiti najprej?|Dobro. Šta želite prvo natovariti?
+First Germany, then Austria. Austria is my first stop.|Najprej Nemčijo, potem Avstrijo. Avstrija je moja prva postaja.|Prvo Njemačku, pa Austriju. Austrija mi je prva stanica.|Okay. Germany in front, Austria in back.|V redu, Nemčija gre naprej, Avstrija zadaj.|U redu, Njemačka ide naprijed, Austrija pozadi.
+Can you put this one on top?|Lahko to daste na vrh?|Možete li ovu staviti na vrh?|No, we can’t stack these.|Ne, teh palet ne smemo zlagati.|Ne, ove palete ne smijemo slagati.
+Are we finished?|Smo končali?|Jesmo li gotovi?|Yes. Strap the load, please.|Da. Pritrdite tovor, prosim.|Da. Vežite teret, molim.` },
+
+{ id: 106, line: 'work', t: 'Positions in the warehouse|Lokacije v skladišču|Pozicije u skladištu',
+  w: `rack|regal|regal
+shelf|polica|polica
+location|lokacija|lokacija
+aisle|prehod|prolaz
+floor|tla|pod
+tent|šotor|šator
+outside|zunaj|vani
+inside|notri|unutra
+top|vrh|vrh
+bottom|dno|dno
+behind|za|iza
+next to|zraven|pored`,
+  p: `It’s in rack five.|V regalu pet je.|U regalu pet je.
+Where is the pallet?|Kje je paleta?|Gdje je paleta?
+Take it to ramp two.|Peljite jo na rampo dva.|Odvezite je na rampu dva.
+Put it on the floor.|Dajte jo na tla.|Stavite je na pod.
+It’s outside, in the tent.|Zunaj je, v šotoru.|Vani je, u šatoru.
+I can’t find this pallet.|Te palete ne najdem.|Ne mogu naći ovu paletu.
+This location is full.|Ta lokacija je polna.|Ova lokacija je puna.
+Move it to another location.|Prestavite jo na drugo lokacijo.|Premjestite je na drugu lokaciju.
+It’s behind the rack.|Za regalom je.|Iza regala je.
+Scan the label, please.|Skenirajte nalepko, prosim.|Skenirajte naljepnicu, molim.
+The label is on the other side.|Nalepka je na drugi strani.|Naljepnica je na drugoj strani.
+Keep the aisle clear.|Prehod naj bo prost.|Prolaz mora biti slobodan.`,
+  g: { t: 'In, on, next to, behind|Kje: in, on, next to, behind|Gdje: in, on, next to, behind',
+    x: ['In je v, on na, next to zraven, behind za, between med. Od kod in kam: from the rack to the ramp.',
+        'In je u, on na, next to pored, behind iza, between između. Odakle i kuda: from the rack to the ramp.'],
+    e: `The pallet is on the floor.|Paleta je na tleh.|Paleta je na podu.
+The forklift is between two trucks.|Viličar je med dvema tovornjakoma.|Viljuškar je između dva kamiona.
+Don’t stand behind the truck.|Ne stojte za tovornjakom.|Ne stojte iza kamiona.
+Take it from the rack to the ramp.|Peljite jo od regala do rampe.|Odvezite je od regala do rampe.`,
+    q: `The goods are ___ the tent.|in|on|to|Blago je v šotoru.|Roba je u šatoru.
+Put the pallet ___ the floor.|on|between|from|Dajte paleto na tla.|Stavite paletu na pod.
+The forklift is ___ two trucks.|between|on|to|Viličar je med dvema tovornjakoma.|Viljuškar je između dva kamiona.
+Take the pallet from the rack ___ the ramp.|to|on|behind|Peljite paleto od regala do rampe.|Odvezite paletu od regala do rampe.
+I can’t see it, it is ___ the truck.|behind|to|from|Ne vidim je, za tovornjakom je.|Ne vidim je, iza kamiona je.
+Ramp four is ___ to ramp three.|next|between|behind|Rampa štiri je zraven rampe tri.|Rampa četiri je pored rampe tri.` },
+  d: `Where are my goods?|Kje je moje blago?|Gdje je moja roba?|In rack five. We’re bringing them now.|V regalu pet, zdaj ga vozimo.|U regalu pet, sada je dovozimo.
+Are these pallets for me too?|So tudi te palete zame?|Jesu li i ove palete za mene?|No, those are for another customer.|Ne, tiste so za drugega kupca.|Ne, one su za drugog kupca.
+Can I go into the warehouse?|Lahko grem v skladišče?|Mogu li ući u skladište?|No, wait at the ramp, please.|Ne, prosim, počakajte na rampi.|Ne, molim vas, sačekajte na rampi.
+You said twenty pallets. I see eighteen.|Rekli ste dvajset palet. Vidim jih osemnajst.|Rekli ste dvadeset paleta. Ja vidim osamnaest.|Two more are outside, in the tent.|Še dve sta zunaj, v šotoru.|Još dvije su vani, u šatoru.
+Where is the label?|Kje je nalepka?|Gdje je naljepnica?|On the other side of the pallet.|Na drugi strani palete.|Na drugoj strani palete.` },
+
+{ id: 107, line: 'work', t: 'Papers and damage|Papirji in poškodbe|Papiri i oštećenja',
+  w: `delivery note|dobavnica|otpremnica
+waybill|tovorni list|tovarni list
+signature|podpis|potpis
+sign|podpisati|potpisati
+stamp|žig|pečat
+copy|kopija|kopija
+damaged|poškodovan|oštećen
+broken|zlomljen|slomljen
+wet|moker|mokar
+missing|manjka|nedostaje
+photo|slika|slika
+seal|plomba|plomba`,
+  p: `Sign here, please.|Podpišite tukaj, prosim.|Potpišite ovdje, molim.
+Write your license plate here.|Tukaj napišite registrsko številko.|Ovdje napišite broj tablice.
+This copy is for you.|Ta kopija je za vas.|Ova kopija je za vas.
+This pallet is damaged.|Ta paleta je poškodovana.|Ova paleta je oštećena.
+I need to take a photo.|Moram narediti sliko.|Moram napraviti sliku.
+I’ll write it on the CMR.|To bom napisal na CMR.|To ću napisati na CMR.
+I need a stamp here.|Tukaj potrebujem žig.|Treba mi pečat ovdje.
+The box is wet.|Škatla je mokra.|Kutija je mokra.
+Two boxes are missing.|Dve škatli manjkata.|Dvije kutije nedostaju.
+We can’t take this pallet.|Te palete ne moremo prevzeti.|Ovu paletu ne možemo primiti.
+We always take photos.|Vedno naredimo slike.|Uvijek slikamo.
+Who is responsible for this?|Kdo je odgovoren za to?|Ko je odgovoran za ovo?`,
+  g: { t: 'What happened?|Kaj se je zgodilo?|Šta se desilo?',
+    x: ['Zdaj: The box is damaged. Prej: It was damaged. Za več stvari are in were. Vprašanje: Did you see it?',
+        'Sada: The box is damaged. Ranije: It was damaged. Za više stvari are i were. Pitanje: Did you see it?'],
+    e: `The pallet is damaged.|Paleta je poškodovana.|Paleta je oštećena.
+It was damaged before unloading.|Poškodovana je bila pred razkladom.|Bila je oštećena prije istovara.
+Two boxes were wet.|Dve škatli sta bili mokri.|Dvije kutije su bile mokre.
+Did you take a photo?|Ste naredili sliko?|Jeste li napravili sliku?`,
+    q: `Look, this box ___ damaged.|is|are|were|Poglejte, ta škatla je poškodovana.|Pogledajte, ova kutija je oštećena.
+It ___ damaged before unloading.|was|were|are|Poškodovana je bila že pred razkladom.|Bila je oštećena još prije istovara.
+Two pallets ___ missing yesterday.|were|was|is|Včeraj sta manjkali dve paleti.|Jučer su nedostajale dvije palete.
+Did you ___ the waybill?|sign|signed|signing|Ste podpisali tovorni list?|Jeste li potpisali tovarni list?
+___ you take a photo of the damage?|Did|Was|Were|Ste fotografirali škodo?|Jeste li slikali štetu?
+I ___ see the damage before.|didn’t|wasn’t|not|Škode prej nisem videl.|Štetu ranije nisam vidio.` },
+  d: `Where do I sign?|Kje podpišem?|Gdje potpisujem?|Here. And your license plate, please.|Tukaj. In registrsko številko, prosim.|Ovdje. I broj tablice, molim.
+Is there a problem with this pallet?|Je s to paleto kaj narobe?|Ima li problem s ovom paletom?|Yes, it’s damaged. I need to take a photo.|Da, poškodovana je. Moram narediti sliko.|Da, oštećena je. Moram napraviti sliku.
+It wasn’t me. It was like this before.|Nisem bil jaz. Takšna je bila že prej.|Nisam ja. Ovakva je bila i prije.|I understand. I’ll write it on the CMR.|Razumem. To bom napisal na CMR.|Razumijem. To ću napisati na CMR.
+Which copy is mine?|Katera kopija je moja?|Koja kopija je moja?|This one. The other copy is for us.|Ta. Druga kopija je za nas.|Ova. Druga kopija je za nas.
+Do I need a stamp too?|Potrebujem tudi žig?|Treba li mi i pečat?|Yes, you get it at reception.|Da, dobite ga v prijavnici.|Da, dobit ćete ga na prijavnici.` },
+
+{ id: 108, line: 'work', t: 'Safety and problems|Varnost in težave|Sigurnost i problemi',
+  w: `safety vest|varnostni brezrokavnik|sigurnosni prsluk
+safety shoes|varnostni čevlji|zaštitne cipele
+hard hat|čelada|kaciga
+danger|nevarnost|opasnost
+careful|previden|oprezan
+accident|nesreča|nesreća
+delay|zamuda|kašnjenje
+problem|težava|problem
+wrong|napačen|pogrešan
+call|poklicati|nazvati
+phone number|telefonska številka|broj telefona
+understand|razumeti|razumjeti`,
+  p: `Watch out!|Pazite!|Pazite!
+You need a safety vest.|Potrebujete varnostni brezrokavnik.|Treba vam sigurnosni prsluk.
+You can’t smoke here.|Tukaj ne smete kaditi.|Ovdje ne smijete pušiti.
+Don’t stand behind the truck.|Ne stojte za tovornjakom.|Ne stojte iza kamiona.
+Stay behind the yellow line.|Ostanite za rumeno črto.|Ostanite iza žute linije.
+We have a small problem.|Imamo majhno težavo.|Imamo mali problem.
+I need to call the office.|Poklicati moram pisarno.|Moram nazvati kancelariju.
+This is the wrong truck.|To je napačen tovornjak.|Ovo je pogrešan kamion.
+I don’t understand. Slowly, please.|Ne razumem. Počasi, prosim.|Ne razumijem. Polako, molim.
+Can you write it down?|Lahko to napišete?|Možete li to napisati?
+Call your boss, please.|Pokličite svojega šefa, prosim.|Nazovite svog šefa, molim.
+Have a safe trip!|Srečno pot!|Sretan put!`,
+  g: { t: 'Can’t, have to|Ne smeti, morati|Ne smjeti, morati',
+    x: ['Prepoved je can’t: You can’t smoke here. Pravilo je have to ali need to: You have to wear a vest. V pravilih na steni boš videl tudi must (moraš) in must not ali mustn’t (ne smeš).',
+        'Zabrana je can’t: You can’t smoke here. Pravilo je have to ili need to: You have to wear a vest. U pravilima na zidu vidjet ćeš i must (moraš) i must not ili mustn’t (ne smiješ).'],
+    e: `You can’t smoke here.|Tukaj ne smete kaditi.|Ovdje ne smijete pušiti.
+You have to stop here.|Tukaj morate ustaviti.|Ovdje morate stati.
+You need to wear a vest.|Nositi morate brezrokavnik.|Morate nositi prsluk.
+You don’t have to wait.|Ni vam treba čakati.|Ne morate čekati.`,
+    q: `You ___ smoke here. It’s dangerous.|can’t|have to|need to|Tukaj ne smete kaditi. Nevarno je.|Ovdje ne smijete pušiti. Opasno je.
+You ___ wear a safety vest. It’s the rule.|have to|can’t|don’t have to|Nositi morate varnostni brezrokavnik. Tako je pravilo.|Morate nositi sigurnosni prsluk. Takvo je pravilo.
+He ___ wear safety shoes.|has to|have to|having to|Nositi mora varnostne čevlje.|Mora nositi zaštitne cipele.
+It’s cold. You ___ wait inside.|can|can’t|cans|Mraz je. Lahko počakate notri.|Hladno je. Možete sačekati unutra.
+You ___ stand there. The truck is backing up.|can’t|have to|need to|Tam ne smete stati. Tovornjak vozi vzvratno.|Ne smijete tamo stajati. Kamion vozi unazad.
+The ramp is free. You don’t have ___ wait.|to|for|at|Rampa je prosta. Ni vam treba čakati.|Rampa je slobodna. Ne morate čekati.` },
+  d: `Can I come to the ramp?|Lahko pridem na rampo?|Mogu li doći na rampu?|Yes, but you need a safety vest.|Da, ampak potrebujete varnostni brezrokavnik.|Da, ali vam treba sigurnosni prsluk.
+Can I smoke here?|Lahko tukaj kadim?|Mogu li ovdje pušiti?|No, only outside, near the gate.|Ne, samo zunaj, pri vhodu.|Ne, samo vani, kod kapije.
+Why aren’t we loading?|Zakaj ne nakladamo?|Zašto ne tovarimo?|One pallet isn’t ready yet.|Ena paleta še ni pripravljena.|Jedna paleta još nije spremna.
+My papers have a different address.|Na mojih papirjih je drug naslov.|Na mojim papirima je druga adresa.|One moment. I need to call the office.|Trenutek, poklicati moram pisarno.|Trenutak, moram nazvati kancelariju.
+Okay, everything is done. Goodbye!|V redu, vse je urejeno. Nasvidenje!|U redu, sve je gotovo. Doviđenja!|Goodbye, and have a safe trip!|Nasvidenje in srečno pot!|Doviđenja i sretan put!` }
+);
+
+// Wrong answers for each conversation line, hand-picked so that only one answer makes sense.
+// Written as unit.line of the answer to borrow (lines count from 0), two per question.
+const WRONG = {
+  101: ['106.4 107.3', '102.3 103.1', '102.0 105.4', '103.0 107.0', '102.3 106.4'],
+  102: ['107.3 106.4', '102.0 105.0', '103.4 107.3', '102.0 105.3', '106.4 107.3'],
+  103: ['102.0 105.3', '107.3 102.3', '102.0 108.4', '106.4 102.0', '107.3 102.3'],
+  104: ['108.4 107.3', '102.3 108.1', '107.4 108.1', '102.0 103.0', '103.0 107.3'],
+  105: ['102.3 106.4', '106.4 107.3', '102.0 108.1', '102.0 107.3', '103.0 106.4'],
+  106: ['102.0 107.3', '102.0 103.0', '102.0 107.3', '102.3 103.0', '102.0 108.4'],
+  107: ['102.0 105.3', '103.0 102.3', '103.0 102.3', '102.0 103.0', '102.0 105.3'],
+  108: ['106.4 107.3', '102.0 107.3', '107.3 102.3', '102.0 108.1', '103.0 106.4']
+};
+</script>
+<script>
+// Basics, second half: the most common words. Same format as content.js.
+UNITS.push(
+{ id: 13, t: 'Everyday verbs|Vsakdanji glagoli|Svakodnevni glagoli',
+  w: `want|hoteti|htjeti
+need|potrebovati|trebati
+give|dati|dati
+take|vzeti|uzeti
+put|položiti|staviti
+get|dobiti|dobiti
+make|narediti|napraviti
+use|uporabljati|koristiti
+like|imeti rad|voljeti
+try|poskusiti|pokušati
+ask|vprašati|pitati
+bring|prinesti|donijeti`,
+  p: `I need help.|Potrebujem pomoč.|Treba mi pomoć.
+Give me a minute.|Daj mi minuto.|Daj mi minutu.
+Take this, please.|Vzemi to, prosim.|Uzmi ovo, molim te.
+Put it here.|Daj to sem.|Stavi to ovdje.
+I want to try.|Želim poskusiti.|Želim probati.
+Can I ask something?|Lahko nekaj vprašam?|Mogu li nešto pitati?`,
+  g: { t: 'I want to, I need to|Želim, moram|Želim, trebam',
+    x: ['Za want in need pride to, nato glagol: I want to go. Pred stvarjo to odpade: I want coffee.',
+        'Iza want i need ide to, pa glagol: I want to go. Ispred stvari nema to: I want coffee.'],
+    e: `I want to sleep.|Želim spati.|Želim spavati.
+I need to go.|Moram iti.|Moram ići.
+I need water.|Potrebujem vodo.|Treba mi voda.
+She wants to learn.|Ona se želi učiti.|Ona želi učiti.`,
+    q: `I want ___ go home.|to|for|at|Želim iti domov.|Želim ići kući.
+I need ___ water.|some|to|at|Potrebujem malo vode.|Treba mi malo vode.
+She ___ to sleep.|wants|want|wanting|Ona želi spati.|Ona želi spavati.
+We need to ___ now.|go|goes|going|Zdaj moramo iti.|Sada moramo ići.
+Do you ___ to try?|want|wants|wanting|Želiš poskusiti?|Želiš li probati?
+He ___ help.|needs|need|needing|On potrebuje pomoč.|Njemu treba pomoć.` } },
+
+{ id: 14, t: 'More verbs|Še več glagolov|Još glagola',
+  w: `know|vedeti|znati
+think|misliti|misliti
+say|reči|reći
+see|videti|vidjeti
+hear|slišati|čuti
+find|najti|naći
+come|priti|doći
+leave|oditi|otići
+look|gledati|gledati
+talk|pogovarjati se|razgovarati
+live|živeti|živjeti
+stay|ostati|ostati`,
+  p: `I don’t know.|Ne vem.|Ne znam.
+I think so.|Mislim, da ja.|Mislim da da.
+Say that again, please.|Povej še enkrat, prosim.|Reci to opet, molim te.
+I can’t hear you.|Ne slišim te.|Ne čujem te.
+See you later.|Se vidiva pozneje.|Vidimo se kasnije.
+Come with me.|Pojdi z mano.|Pođi sa mnom.`,
+  g: { t: 'Me, him, her, us, them|Mene, njega, njo, nas, njih|Mene, njega, nju, nas, njih',
+    x: ['Pred glagolom: I, he, she, we, they. Za glagolom: me, him, her, us, them. You in it ostaneta enaka.',
+        'Ispred glagola: I, he, she, we, they. Iza glagola: me, him, her, us, them. You i it ostaju isti.'],
+    e: `Call me.|Pokliči me.|Nazovi me.
+I know him.|Poznam ga.|Poznajem ga.
+Help us, please.|Pomagaj nam, prosim.|Pomozi nam, molim te.
+I see them.|Vidim jih.|Vidim ih.`,
+    q: `Please call ___.|me|I|my|Prosim, pokliči me.|Molim te, nazovi me.
+This is my son. Do you know ___?|him|he|his|To je moj sin. Ga poznaš?|Ovo je moj sin. Poznaješ li ga?
+That is Ana. I work with ___.|her|she|hers|To je Ana. Delam z njo.|Ono je Ana. Radim s njom.
+We need help. Can you help ___?|us|we|our|Potrebujemo pomoč. Nam lahko pomagaš?|Treba nam pomoć. Možeš li nam pomoći?
+Where are the keys? I can’t find ___.|them|they|their|Kje so ključi? Ne najdem jih.|Gdje su ključevi? Ne mogu ih naći.
+___ live in Slovenia.|They|Them|Their|Oni živijo v Sloveniji.|Oni žive u Sloveniji.` } },
+
+{ id: 15, t: 'Big and small|Veliko in majhno|Veliko i malo',
+  w: `big|velik|velik
+small|majhen|mali
+new|nov|nov
+old|star|star
+good|dober|dobar
+bad|slab|loš
+clean|čist|čist
+dirty|umazan|prljav
+fast|hiter|brz
+slow|počasen|spor
+strong|močen|jak
+weak|šibek|slab`,
+  p: `This is too big.|To je preveliko.|Ovo je preveliko.
+That’s a good idea.|To je dobra ideja.|To je dobra ideja.
+It’s very old.|To je zelo staro.|To je vrlo staro.
+I have a new phone.|Imam nov telefon.|Imam novi telefon.
+The room is clean.|Soba je čista.|Soba je čista.
+Not bad!|Ni slabo!|Nije loše!`,
+  g: { t: 'A big house|Velika hiša|Velika kuća',
+    x: ['Pridevnik stoji pred stvarjo in se nikoli ne spremeni: a big house, two big houses. Very pomeni zelo, too pa preveč.',
+        'Pridjev stoji ispred stvari i nikad se ne mijenja: a big house, two big houses. Very znači vrlo, a too previše.'],
+    e: `a big house|velika hiša|velika kuća
+two old cars|dva stara avta|dva stara auta
+It’s very good.|Zelo dobro je.|Vrlo je dobro.
+It’s too small.|Premajhno je.|Premalo je.`,
+    q: `They have two ___ houses.|big|bigs|bigger than|Imajo dve veliki hiši.|Imaju dvije velike kuće.
+I have a ___.|new car|car new|new cars|Imam nov avto.|Imam novo auto.
+I can’t wear it. It’s ___ small.|too|to|two|Ne morem nositi. Premajhno je.|Ne mogu to nositi. Premalo je.
+This coffee is ___ good. Thank you!|very|much|many|Ta kava je zelo dobra. Hvala!|Ova kafa je vrlo dobra. Hvala!
+She has ___ shoes.|clean|cleans|a clean|Ona ima čiste čevlje.|Ona ima čiste cipele.
+It’s a ___ truck.|slow|slows|slowly|To je počasen tovornjak.|To je spor kamion.` } },
+
+{ id: 16, t: 'How do you feel?|Kako se počutiš?|Kako se osjećaš?',
+  w: `happy|vesel|sretan
+sad|žalosten|tužan
+angry|jezen|ljut
+hungry|lačen|gladan
+thirsty|žejen|žedan
+cold|hladen|hladan
+hot|vroč|vruć
+easy|lahek|lak
+hard|težek|težak
+afraid|prestrašen|uplašen
+sure|prepričan|siguran
+alone|sam|sam`,
+  p: `I’m thirsty.|Žejen sem.|Žedan sam.
+Are you cold?|Te zebe?|Je li ti hladno?
+It’s too hot here.|Tukaj je prevroče.|Ovdje je prevruće.
+This is easy.|To je lahko.|Ovo je lako.
+Are you sure?|Si prepričan?|Jesi li siguran?
+Don’t be afraid.|Ne boj se.|Ne boj se.`,
+  g: { t: 'Bigger than|Večji kot|Veći od',
+    x: ['Kratkim pridevnikom dodamo -er: old, older. Pred dolge damo more: more expensive. Kot je than. Posebna sta good, better in bad, worse.',
+        'Kratkim pridjevima dodajemo -er: old, older. Ispred dugih ide more: more expensive. Od je than. Posebni su good, better i bad, worse.'],
+    e: `I’m older than you.|Starejši sem od tebe.|Stariji sam od tebe.
+This is easier.|To je lažje.|Ovo je lakše.
+Gas is more expensive.|Bencin je dražji.|Benzin je skuplji.
+Today is better.|Danes je bolje.|Danas je bolje.`,
+    q: `My house is ___ than your house.|bigger|big|more big|Moja hiša je večja od tvoje.|Moja kuća je veća od tvoje.
+Today is colder ___ yesterday.|than|then|that|Danes je hladneje kot včeraj.|Danas je hladnije nego jučer.
+This car is ___ expensive.|more|much|most than|Ta avto je dražji.|Ovo auto je skuplje.
+Your English is ___ now.|better|gooder|more good|Tvoja angleščina je zdaj boljša.|Tvoj engleski je sada bolji.
+I am ___ than my brother.|older|old|more old|Starejši sem od brata.|Stariji sam od brata.
+The weather is ___ today.|worse|badder|more bad|Vreme je danes slabše.|Vrijeme je danas gore.` } },
+
+{ id: 17, t: 'Colors and looks|Barve in videz|Boje i izgled',
+  w: `red|rdeč|crven
+blue|moder|plav
+green|zelen|zelen
+yellow|rumen|žut
+black|črn|crn
+white|bel|bijel
+gray|siv|siv
+long|dolg|dug
+short|kratek|kratak
+tall|visok|visok
+young|mlad|mlad
+beautiful|lep|lijep`,
+  p: `The red truck is mine.|Rdeči tovornjak je moj.|Crveni kamion je moj.
+What color is it?|Kakšne barve je?|Koje je boje?
+I like the blue one.|Všeč mi je modri.|Sviđa mi se plavi.
+My hair is short.|Imam kratke lase.|Imam kratku kosu.
+He is very tall.|On je zelo visok.|On je vrlo visok.
+She looks young.|Ona je videti mlada.|Ona izgleda mlado.`,
+  g: { t: 'My, your, his, her|Moj, tvoj, njegov, njen|Moj, tvoj, njegov, njen',
+    x: ['Čigavo je kaj: my, your, his (njegov), her (njen), our (naš), their (njihov). Beseda je enaka za eno ali več stvari.',
+        'Čije je nešto: my, your, his (njegov), her (njen), our (naš), their (njihov). Riječ je ista za jednu ili više stvari.'],
+    e: `This is my car.|To je moj avto.|Ovo je moje auto.
+His name is Ivan.|Ime mu je Ivan.|On se zove Ivan.
+Her bag is black.|Njena torba je črna.|Njena torba je crna.
+Our house is white.|Naša hiša je bela.|Naša kuća je bijela.`,
+    q: `Ana is here. ___ car is red.|Her|His|She|Ana je tukaj. Njen avto je rdeč.|Ana je ovdje. Njeno auto je crveno.
+This is my brother. ___ name is Marko.|His|Her|He|To je moj brat. Ime mu je Marko.|Ovo je moj brat. Zove se Marko.
+We live here. This is ___ house.|our|we|us|Tukaj živimo. To je naša hiša.|Ovdje živimo. Ovo je naša kuća.
+What’s ___ name?|your|you|yours|Kako ti je ime?|Kako se zoveš?
+I can’t find ___ keys.|my|me|I|Ne najdem svojih ključev.|Ne mogu naći svoje ključeve.
+They have a dog. ___ dog is black.|Their|They|Them|Imajo psa. Njihov pes je črn.|Imaju psa. Njihov pas je crn.` } },
+
+{ id: 18, t: 'Now and later|Zdaj in pozneje|Sada i kasnije',
+  w: `Tuesday|torek|utorak
+Thursday|četrtek|četvrtak
+Saturday|sobota|subota
+afternoon|popoldne|popodne
+evening|večer|veče
+night|noč|noć
+now|zdaj|sada
+later|pozneje|kasnije
+soon|kmalu|uskoro
+often|pogosto|često
+sometimes|včasih|ponekad
+usually|običajno|obično`,
+  p: `I work on Saturday.|V soboto delam.|U subotu radim.
+See you on Tuesday.|Se vidimo v torek.|Vidimo se u utorak.
+What are you doing tonight?|Kaj delaš nocoj?|Šta radiš večeras?
+Not now, maybe later.|Ne zdaj, mogoče pozneje.|Ne sada, možda kasnije.
+I usually sleep well.|Običajno dobro spim.|Obično dobro spavam.
+The store closes soon.|Trgovina se kmalu zapre.|Prodavnica se uskoro zatvara.`,
+  g: { t: 'Always, often, never|Vedno, pogosto, nikoli|Uvijek, često, nikad',
+    x: ['Te besede stojijo pred glagolom: I always work. Pri am, is, are pa za njim: I am always late. Never že pomeni zanikanje, zato ni don’t.',
+        'Ove riječi stoje ispred glagola: I always work. Kod am, is, are stoje iza: I am always late. Never već znači negaciju, pa nema don’t.'],
+    e: `I always drink coffee.|Vedno pijem kavo.|Uvijek pijem kafu.
+He is often late.|On pogosto zamuja.|On često kasni.
+We sometimes eat fish.|Včasih jemo ribe.|Ponekad jedemo ribu.
+I never smoke.|Nikoli ne kadim.|Nikad ne pušim.`,
+    q: `I ___ at six.|always wake up|wake always up|am always wake up|Vedno se zbudim ob šestih.|Uvijek se budim u šest.
+He is ___ late.|often|does often|often is|On pogosto zamuja.|On često kasni.
+I ___ smoke.|never|don’t never|am never|Nikoli ne kadim.|Nikad ne pušim.
+She ___ works on Sunday.|sometimes|is sometimes|does sometimes|Ona včasih dela v nedeljo.|Ona ponekad radi nedjeljom.
+We ___ usually at home in the evening.|are|do|have|Zvečer smo običajno doma.|Uveče smo obično kod kuće.
+Do you ___ drive to work?|usually|are usually|usually do|Se običajno voziš v službo?|Voziš li se obično na posao?` } },
+
+{ id: 19, t: 'Driving and weather|Vožnja in vreme|Vožnja i vrijeme',
+  w: `car|avto|auto
+road|cesta|cesta
+traffic|promet|saobraćaj
+gas station|bencinska črpalka|benzinska pumpa
+driver’s license|vozniško dovoljenje|vozačka dozvola
+turn|zaviti|skrenuti
+drive|voziti|voziti
+snow|sneg|snijeg
+wind|veter|vjetar
+ice|led|led
+warm|topel|topao
+cloudy|oblačno|oblačno`,
+  p: `It’s raining.|Dežuje.|Pada kiša.
+It’s cold outside.|Zunaj je mraz.|Vani je hladno.
+There’s a lot of traffic.|Veliko prometa je.|Velika je gužva.
+Drive carefully.|Vozi previdno.|Vozi oprezno.
+Where’s the gas station?|Kje je bencinska črpalka?|Gdje je benzinska pumpa?
+Turn right here.|Tukaj zavij desno.|Skreni ovdje desno.`,
+  g: { t: 'It’s cold, it’s late|Mraz je, pozno je|Hladno je, kasno je',
+    x: ['Za vreme, uro in razdaljo stavek začnemo z it’s: It’s cold. It’s late. It’s far. Samo »is cold« ni pravilno.',
+        'Za vrijeme, sat i udaljenost rečenicu počinjemo sa it’s: It’s cold. It’s late. It’s far. Samo „is cold“ nije ispravno.'],
+    e: `It’s snowing.|Sneži.|Pada snijeg.
+It’s windy today.|Danes je vetrovno.|Danas je vjetrovito.
+It’s ten o’clock.|Ura je deset.|Deset je sati.
+Is it far?|Je daleč?|Je li daleko?`,
+    q: `___ cold today.|It’s|Is|There|Danes je mraz.|Danas je hladno.
+Is ___ far from here?|it|he|there|Je daleč od tod?|Je li daleko odavde?
+It’s ___ again.|raining|rain|rains|Spet dežuje.|Opet pada kiša.
+What time is ___?|it|there|this it|Koliko je ura?|Koliko je sati?
+___ late, let’s go.|It’s|Is|He’s|Pozno je, gremo.|Kasno je, idemo.
+It ___ warm yesterday.|was|is|were|Včeraj je bilo toplo.|Jučer je bilo toplo.` } },
+
+{ id: 20, t: 'Phone and internet|Telefon in internet|Telefon i internet',
+  w: `phone|telefon|telefon
+message|sporočilo|poruka
+email|e-pošta|e-mail
+password|geslo|lozinka
+battery|baterija|baterija
+charger|polnilnik|punjač
+screen|zaslon|ekran
+picture|slika|slika
+address|naslov|adresa
+send|poslati|poslati
+search|iskati|tražiti
+click|klikniti|kliknuti`,
+  p: `Send me a message.|Pošlji mi sporočilo.|Pošalji mi poruku.
+My battery is dead.|Baterija mi je prazna.|Prazna mi je baterija.
+What’s the Wi-Fi password?|Kakšno je geslo za Wi-Fi?|Koja je lozinka za Wi-Fi?
+I’ll call you later.|Pokličem te pozneje.|Nazvat ću te kasnije.
+What’s your email?|Kakšen je tvoj e-naslov?|Koji je tvoj e-mail?
+Can you send me a picture?|Mi lahko pošlješ sliko?|Možeš li mi poslati sliku?`,
+  g: { t: 'And, but, because, so|In, ampak, ker, zato|I, ali, jer, zato',
+    x: ['And pomeni in, but ampak, because ker, so zato. Z njimi iz dveh kratkih stavkov naredimo enega.',
+        'And znači i, but ali, because jer, so zato. S njima od dvije kratke rečenice pravimo jednu.'],
+    e: `I’m tired, but I’m happy.|Utrujen sem, ampak vesel.|Umoran sam, ali sretan.
+I’m late because of traffic.|Zamujam zaradi prometa.|Kasnim zbog gužve.
+It’s cold, so take a jacket.|Mraz je, zato vzemi jakno.|Hladno je, zato uzmi jaknu.
+Call me and tell me.|Pokliči me in mi povej.|Nazovi me i reci mi.`,
+    q: `I’m tired ___ I work a lot.|because|but|so that|Utrujen sem, ker veliko delam.|Umoran sam jer puno radim.
+It’s raining, ___ I’m staying home.|so|because|but|Dežuje, zato ostajam doma.|Pada kiša, zato ostajem kod kuće.
+I like coffee, ___ I don’t like tea.|but|because|so|Rad imam kavo, čaja pa ne.|Volim kafu, ali ne volim čaj.
+I have a phone ___ a charger.|and|but|because|Imam telefon in polnilnik.|Imam telefon i punjač.
+I can’t call you ___ my battery is dead.|because|so|but|Ne morem te poklicati, ker je baterija prazna.|Ne mogu te nazvati jer mi je baterija prazna.
+I’m hungry, ___ let’s eat.|so|because|but|Lačen sem, zato pojejmo kaj.|Gladan sam, zato hajde da jedemo.` } }
+);
+// The warehouse line stays after the basics in the list
+UNITS.sort((a, b) => a.id - b.id);
+
+// Shown as "you may also hear" beside a word: mostly British words that drivers use
+const ALSO = { truck: 'lorry', 'back up': 'reverse', 'parking brake': 'handbrake', 'license plate': 'number plate', line: 'queue', 'parking lot': 'car park', vacation: 'holiday', store: 'shop', coworker: 'colleague', 'hard hat': 'helmet', meter: 'metre (GB)', waybill: 'CMR', 'gas station': 'petrol station', phone: 'mobile', 'have to': 'must' };
+// Words renamed in version 2.0: saved progress moves to the new word
+const RENAMED = { '8:shop': '8:store', '10:colleague': '10:coworker', '12:holiday': '12:vacation', '101:licence plate': '101:license plate', '102:parking area': '102:parking lot', '102:queue': '102:line', '103:reverse': '103:back up', '103:handbrake': '103:parking brake', '105:metre': '105:meter', '108:helmet': '108:hard hat' };
+</script>
+<script>
+// Grammar section: tenses, rules grouped by topic, irregular verbs.
+// f: plus, minus, question. e: examples. q: gap exercises, same format as in content.js.
+const TENSES = [
+{ id: 'ps', t: 'Present simple|Navadni sedanjik|Obično sadašnje vrijeme', one: 'I load trucks every day.|Vsak dan nakladam tovornjake.|Svaki dan tovarim kamione.',
+  use: ['Za navade in to, kar vedno drži. Pri he, she, it dodamo -s.', 'Za navike i ono što uvijek vrijedi. Uz he, she, it dodajemo -s.'],
+  f: `I work here.|Delam tukaj.|Radim ovdje.
+I don’t work here.|Ne delam tukaj.|Ne radim ovdje.
+Do you work here?|Delaš tukaj?|Radiš li ovdje?`, sig: 'every day, always, usually, never, on Monday',
+  e: `She works in an office.|Ona dela v pisarni.|Ona radi u kancelariji.
+He doesn’t drink coffee.|On ne pije kave.|On ne pije kafu.
+Where do you live?|Kje živiš?|Gdje živiš?
+We load until six.|Nakladamo do šestih.|Tovarimo do šest.
+Does he have the papers?|Ima papirje?|Ima li papire?`,
+  q: `He ___ here every day.|works|work|working|On dela tukaj vsak dan.|On radi ovdje svaki dan.
+I ___ like fish.|don’t|doesn’t|am not|Ne maram rib.|Ne volim ribu.
+___ you speak English?|Do|Does|Are|Govoriš angleško?|Govoriš li engleski?
+She ___ drink coffee.|doesn’t|don’t|isn’t|Ona ne pije kave.|Ona ne pije kafu.
+We ___ trucks every day.|load|loads|loading|Vsak dan nakladamo tovornjake.|Svaki dan tovarimo kamione.
+Where ___ he live?|does|do|is|Kje on živi?|Gdje on živi?` },
+
+{ id: 'pc', t: 'Present continuous|Opisni sedanjik|Trajno sadašnje vrijeme', one: 'I’m loading the truck now.|Zdaj nakladam tovornjak.|Sada tovarim kamion.',
+  use: ['Za to, kar se dogaja prav zdaj. Am, is ali are in glagol z -ing.', 'Za ono što se dešava upravo sada. Am, is ili are i glagol sa -ing.'],
+  f: `I’m working.|Zdaj delam.|Sada radim.
+I’m not working.|Zdaj ne delam.|Sada ne radim.
+Are you working?|Ali zdaj delaš?|Radiš li sada?`, sig: 'now, right now, today, at the moment',
+  e: `She is sleeping.|Ona spi.|Ona spava.
+What are you doing?|Kaj delaš?|Šta radiš?
+It’s raining.|Dežuje.|Pada kiša.
+The driver is waiting.|Voznik čaka.|Vozač čeka.
+We aren’t loading right now.|Trenutno ne nakladamo.|Trenutno ne tovarimo.`,
+  q: `I’m ___ now.|working|work|works|Zdaj delam.|Sada radim.
+The driver ___ waiting.|is|are|does|Voznik čaka.|Vozač čeka.
+What ___ you doing?|are|is|do|Kaj delaš?|Šta radiš?
+They are ___ the truck.|loading|load|loads|Oni nakladajo tovornjak.|Oni tovare kamion.
+She ___ sleeping. She’s awake.|isn’t|doesn’t|aren’t|Ona ne spi. Budna je.|Ona ne spava. Budna je.
+___ it raining?|Is|Does|Are|Ali dežuje?|Pada li kiša?` },
+
+{ id: 'pa', t: 'Past simple|Navadni preteklik|Obično prošlo vrijeme', one: 'I loaded the truck yesterday.|Včeraj sem naložil tovornjak.|Jučer sam natovario kamion.',
+  use: ['Za to, kar se je zgodilo in končalo. Večinoma dodamo -ed. Za did in didn’t je glagol v osnovni obliki.', 'Za ono što se desilo i završilo. Uglavnom dodajemo -ed. Iza did i didn’t glagol je u osnovnom obliku.'],
+  f: `I loaded the truck.|Naložil sem tovornjak.|Natovario sam kamion.
+I didn’t load the truck.|Nisem naložil tovornjaka.|Nisam natovario kamion.
+Did you load the truck?|Si naložil tovornjak?|Jesi li natovario kamion?`, sig: 'yesterday, last week, two days ago, in 2025',
+  e: `I went home at six.|Domov sem šel ob šestih.|Otišao sam kući u šest.
+She didn’t call me.|Ni me poklicala.|Nije me nazvala.
+Where were you?|Kje si bil?|Gdje si bio?
+The driver signed the papers.|Voznik je podpisal papirje.|Vozač je potpisao papire.
+We finished at five.|Končali smo ob petih.|Završili smo u pet.`,
+  q: `I ___ yesterday.|worked|work|working|Včeraj sem delal.|Jučer sam radio.
+She ___ home at six.|went|goes|go|Domov je šla ob šestih.|Otišla je kući u šest.
+We didn’t ___ the pallet.|find|found|finding|Nismo našli palete.|Nismo našli paletu.
+___ you call the driver?|Did|Do|Were|Si poklical voznika?|Jesi li nazvao vozača?
+The boxes ___ wet yesterday.|were|was|are|Včeraj so bile škatle mokre.|Jučer su kutije bile mokre.
+Two days ___ I was in London.|ago|before|last|Pred dvema dnevoma sem bil v Londonu.|Prije dva dana sam bio u Londonu.` },
+
+{ id: 'gt', t: 'Going to|Načrt za prihodnost|Plan za budućnost', one: 'I’m going to load the truck tomorrow.|Jutri bom naložil tovornjak, tak je načrt.|Sutra ću natovariti kamion, takav je plan.',
+  use: ['Za načrt, ki ga že imaš. Am, is ali are, nato going to in glagol.', 'Za plan koji već imaš. Am, is ili are, zatim going to i glagol.'],
+  f: `I’m going to rest.|Počival bom.|Odmarat ću.
+I’m not going to rest.|Ne bom počival.|Neću odmarati.
+Are you going to rest?|Boš počival?|Hoćeš li odmarati?`, sig: 'tomorrow, next week, tonight, this weekend',
+  e: `We’re going to buy a car.|Kupili bomo avto.|Kupit ćemo auto.
+She’s going to call later.|Poklicala bo pozneje.|Zvat će kasnije.
+What are you going to do?|Kaj boš naredil?|Šta ćeš uraditi?
+We’re going to unload at eight.|Razkladali bomo ob osmih.|Istovarat ćemo u osam.
+He isn’t going to wait.|On ne bo čakal.|On neće čekati.`,
+  q: `I’m going ___ buy a car.|to|for|at|Kupil bom avto.|Kupit ću auto.
+She ___ going to call you.|is|are|does|Poklicala te bo.|Nazvat će te.
+We are going to ___ at eight.|start|starts|starting|Začeli bomo ob osmih.|Počet ćemo u osam.
+___ you going to wait?|Are|Do|Is|Boš čakal?|Hoćeš li čekati?
+They ___ going to come. They’re sick.|aren’t|don’t|isn’t|Ne bodo prišli. Bolni so.|Neće doći. Bolesni su.
+What are you ___ to do tomorrow?|going|go|will|Kaj boš delal jutri?|Šta ćeš raditi sutra?` },
+
+{ id: 'wi', t: 'Will|Prihodnjik z will|Buduće vrijeme sa will', one: 'Okay, I’ll load the truck.|V redu, naložil bom tovornjak.|U redu, natovarit ću kamion.',
+  use: ['Za odločitev v tem trenutku, obljubo ali napoved. Will je enak za vse osebe.', 'Za odluku u tom trenutku, obećanje ili prognozu. Will je isti za sva lica.'],
+  f: `I’ll help you.|Pomagal ti bom.|Pomoći ću ti.
+I won’t help you.|Ne bom ti pomagal.|Neću ti pomoći.
+Will you help me?|Mi boš pomagal?|Hoćeš li mi pomoći?`, sig: 'I think, maybe, in ten minutes, soon',
+  e: `I’ll call you later.|Pokličem te pozneje.|Nazvat ću te kasnije.
+It will rain tomorrow.|Jutri bo deževalo.|Sutra će padati kiša.
+I won’t be late.|Ne bom zamudil.|Neću kasniti.
+We’ll start in ten minutes.|Začnemo čez deset minut.|Počinjemo za deset minuta.
+Will it fit?|Bo šlo noter?|Hoće li stati?`,
+  q: `I’ll ___ you later.|call|calling|called|Pokličem te pozneje.|Nazvat ću te kasnije.
+It ___ rain tomorrow.|will|is|does|Jutri bo deževalo.|Sutra će padati kiša.
+___ you help me, please?|Will|Are|Did|Mi boš pomagal, prosim?|Hoćeš li mi pomoći, molim te?
+Don’t worry, I ___ be late.|won’t|don’t|am not|Brez skrbi, ne bom zamudil.|Ne brini, neću kasniti.
+She will ___ here at ten.|be|is|being|Tukaj bo ob desetih.|Bit će ovdje u deset.
+We ___ start in ten minutes.|will|are|did|Začnemo čez deset minut.|Počinjemo za deset minuta.` },
+
+{ id: 'pp', t: 'Present perfect|Sedanji perfekt|Sadašnji perfekt', one: 'I’ve loaded the truck. It’s ready.|Tovornjak je naložen. Pripravljen je.|Natovario sam kamion. Spreman je.',
+  use: ['Za to, kar je pravkar gotovo in je pomembno zdaj, ter za izkušnje. Have ali has in tretja oblika glagola. Kdaj točno, ne povemo.', 'Za ono što je upravo gotovo i važno je sada, i za iskustva. Have ili has i treći oblik glagola. Kada tačno, ne kažemo.'],
+  f: `I’ve finished.|Končal sem.|Završio sam.
+I haven’t finished.|Še nisem končal.|Nisam još završio.
+Have you finished?|Si končal?|Jesi li završio?`, sig: 'already, yet, just, ever, never',
+  e: `I’ve lost my keys.|Izgubil sem ključe.|Izgubio sam ključeve.
+Have you ever been to Spain?|Si že kdaj bil v Španiji?|Jesi li ikad bio u Španiji?
+She has just left.|Pravkar je odšla.|Upravo je otišla.
+The driver has already signed.|Voznik je že podpisal.|Vozač je već potpisao.
+We haven’t started yet.|Nismo še začeli.|Nismo još počeli.`,
+  q: `I ___ finished. You can go.|have|has|am|Končal sem. Lahko greš.|Završio sam. Možeš ići.
+She ___ just left.|has|have|is|Pravkar je odšla.|Upravo je otišla.
+Have you ___ the papers?|signed|sign|signing|Si podpisal papirje?|Jesi li potpisao papire?
+We ___ started yet.|haven’t|hasn’t|don’t|Nismo še začeli.|Nismo još počeli.
+Have you ever ___ to London?|been|be|was|Si že kdaj bil v Londonu?|Jesi li ikad bio u Londonu?
+I ___ the truck yesterday.|loaded|have loaded|load|Včeraj sem naložil tovornjak.|Jučer sam natovario kamion.` }
+];
+
+// Rules by topic: [slovensko, bosansko, ids of the stops whose rule belongs here]
+const THEMES = [
+  ['Osebe in »biti«', 'Lica i „biti“', [1, 2, 14, 17, 107]],
+  ['Stvari in količine', 'Stvari i količine', [3, 4, 104, 8, 11]],
+  ['Opisi in primerjave', 'Opisi i poređenje', [15, 16]],
+  ['Morem, moram, želim', 'Mogu, moram, želim', [9, 102, 108, 13]],
+  ['Vprašanja, navodila in povezave', 'Pitanja, upute i veznici', [101, 103, 20]],
+  ['Kje in kdaj', 'Gdje i kada', [5, 106, 6, 18, 19]]
+];
+
+// base form, past, past participle | slovensko | bosansko
+const IRREGULAR = `be, was / were, been|biti|biti
+have, had, had|imeti|imati
+do, did, done|delati, storiti|raditi, uraditi
+go, went, gone|iti|ići
+come, came, come|priti|doći
+get, got, gotten|dobiti|dobiti
+give, gave, given|dati|dati
+take, took, taken|vzeti|uzeti
+make, made, made|narediti|napraviti
+put, put, put|položiti|staviti
+bring, brought, brought|prinesti|donijeti
+buy, bought, bought|kupiti|kupiti
+pay, paid, paid|plačati|platiti
+sell, sold, sold|prodati|prodati
+send, sent, sent|poslati|poslati
+find, found, found|najti|naći
+lose, lost, lost|izgubiti|izgubiti
+leave, left, left|oditi, pustiti|otići, ostaviti
+see, saw, seen|videti|vidjeti
+hear, heard, heard|slišati|čuti
+say, said, said|reči|reći
+tell, told, told|povedati|reći nekome
+speak, spoke, spoken|govoriti|govoriti
+know, knew, known|vedeti, poznati|znati, poznavati
+think, thought, thought|misliti|misliti
+understand, understood, understood|razumeti|razumjeti
+write, wrote, written|pisati|pisati
+read, read, read|brati|čitati
+eat, ate, eaten|jesti|jesti
+drink, drank, drunk|piti|piti
+sleep, slept, slept|spati|spavati
+wake, woke, woken|zbuditi se|probuditi se
+drive, drove, driven|voziti|voziti
+break, broke, broken|zlomiti|slomiti
+begin, began, begun|začeti|početi
+meet, met, met|srečati|sresti
+sit, sat, sat|sedeti|sjediti
+stand, stood, stood|stati|stajati
+wear, wore, worn|nositi|nositi
+forget, forgot, forgotten|pozabiti|zaboraviti`;
+</script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const T={ // UI text: [slovensko, bosanski]
 learn:['Učenje','Učenje'],review:['Ponavljanje','Ponavljanje'],dict:['Slovar','Rječnik'],grammar:['Slovnica','Gramatika'],profile:['Profil','Profil'],
 next:['Naslednja postaja: ','Sljedeća stanica: '],go:['Začni','Počni'],cont:['Nadaljuj','Nastavi'],
-intro:['Dvanajst postaj te popelje od prvega pozdrava do pogovora o včerajšnjem dnevu.','Dvanaest stanica vodi te od prvog pozdrava do razgovora o jučerašnjem danu.'],
+intro:['Dvajset postaj z besedami in stavki, ki jih potrebuješ vsak dan.','Dvadeset stanica s riječima i rečenicama koje trebaš svaki dan.'],
 alldone:['Zadnja postaja je za tabo','Zadnja stanica je iza tebe'],alldone2:['Vse lekcije so opravljene. S ponavljanjem si besede zapomniš za dolgo.','Sve lekcije su završene. Ponavljanjem riječi pamtiš dugoročno.'],
 streak:['dni zapored','dana zaredom'],known:['naučenih besed','naučenih riječi'],today:['odgovorov danes','odgovora danas'],
 w1:['Besede, 1. del','Riječi, 1. dio'],w2:['Besede, 2. del','Riječi, 2. dio'],p:['Stavki','Rečenice'],p1:['Stavki, 1. del','Rečenice, 1. dio'],p2:['Stavki, 2. del','Rečenice, 2. dio'],d:['Pogovor z voznikom','Razgovor s vozačem'],base:['Osnove','Osnove'],work:['Skladišče','Skladište'],lines:['Izberi progo','Izaberi liniju'],
@@ -106,7 +1311,7 @@ rev0:['Danes ni ničesar za ponoviti','Danas nema ništa za ponavljanje'],rev0b:
 rev1:['Besede, ki čakajo: ','Riječi koje čekaju: '],rev1b:['Povej besedo po angleško, nato obrni kartico in pošteno oceni, ali jo znaš.','Reci riječ na engleskom, zatim okreni karticu i pošteno ocijeni znaš li je.'],revgo:['Začni ponavljanje','Počni ponavljanje'],revany:['Vadi že naučene besede','Vježbaj naučene riječi'],
 flip:['Obrni kartico','Okreni karticu'],dont:['Ne znam','Ne znam'],know:['Znam','Znam'],
 search:['Išči besedo ali stavek','Traži riječ ili rečenicu'],none:['Ni zadetkov. Poskusi s krajšo besedo.','Nema rezultata. Pokušaj s kraćom riječi.'],words:['Besede','Riječi'],
-grh:['Vsa pravila na enem mestu','Sva pravila na jednom mjestu'],exer:['Vaje','Vježbe'],
+tns:['Časi','Vremena'],rls:['Pravila','Pravila'],irr:['Nepravilni glagoli','Nepravilni glagoli'],tnsh:['Isti stavek v vseh časih','Ista rečenica u svim vremenima'],sig:['Besede, ki pomagajo: ','Riječi koje pomažu: '],irrb:['Osnovna oblika, preteklik in tretja oblika (za have). Dotakni se zvočnika in ponovi na glas.','Osnovni oblik, prošlo vrijeme i treći oblik (uz have). Dodirni zvučnik i ponovi naglas.'],also:['Slišiš lahko tudi: ','Možeš čuti i: '],endg:['Vaja končana','Vježba završena'],backg:['Nazaj na slovnico','Nazad na gramatiku'],ver:['Različica','Verzija'],exer:['Vaje','Vježbe'],
 who:['Kdo se uči?','Ko uči?'],whob:['Vsak ima svoj napredek.','Svako ima svoj napredak.'],add:['Dodaj osebo','Dodaj osobu'],name:['Ime','Ime'],save:['Shrani','Sačuvaj'],cancel:['Prekliči','Odustani'],me:['Jaz','Ja'],rename:['Spremeni ime','Promijeni ime'],del:['Izbriši osebo','Obriši osobu'],reset:['Začni znova od začetka','Počni ponovo od početka'],
 sure:['To izbriše ves napredek osebe ','Ovo briše sav napredak osobe '],sureb:['Tega ni mogoče razveljaviti.','To se ne može poništiti.'],yes:['Izbriši','Obriši'],
 week:['Zadnjih 7 dni','Zadnjih 7 dana'],sync:['Shranjevanje','Čuvanje napretka'],s_wait:['Povezujem se …','Povezujem se …'],s_ok:['Napredek je shranjen v tvojem računu in je enak na telefonu in računalniku.','Napredak je sačuvan na tvom nalogu i isti je na telefonu i računaru.'],s_loc:['Napredek je shranjen samo v tej napravi.','Napredak je sačuvan samo na ovom uređaju.'],
@@ -119,8 +1324,10 @@ dn:['po to sr če pe so ne','po ut sr če pe su ne']};
 const ls={get(k){try{return JSON.parse(localStorage.getItem('nse:'+k))}catch{return null}},set(k,v){try{localStorage.setItem('nse:'+k,JSON.stringify(v))}catch{}}};
 const sp=s=>s.split('\n').map(l=>l.trim().split('|'));
 UNITS.forEach(u=>{u.t=u.t.split('|');u.w=sp(u.w);u.p=sp(u.p);u.d=u.d?sp(u.d):null;u.line=u.line||'base';u.g.t=u.g.t.split('|');u.g.e=sp(u.g.e);u.g.q=sp(u.g.q)});
+TENSES.forEach(x=>{x.t=x.t.split('|');for(const k of['one','f','e','q'])x[k]=sp(x[k])});
+const IRR=sp(IRREGULAR),VER='2.0',VERDATE='26. 12. 2026';
 const KINDS={base:['w1','w2','p','g','l'],work:['w1','w2','p1','p2','g','l','d']},kinds=u=>KINDS[u.line],WORDS={};UNITS.forEach(u=>u.w.forEach(w=>WORDS[u.id+':'+w[0]]=w));
-let L=ls.get('lang')==='bs'?1:0,tab='learn',line=ls.get('line')==='work'?'work':'base',ses=null,ui={},query='',db=null,user=null,tts=null,uid=null,status='s_wait',srv={},ready=false;
+let gs='tns',L=ls.get('lang')==='bs'?1:0,tab='learn',line=ls.get('line')==='work'?'work':'base',ses=null,ui={},query='',db=null,user=null,tts=null,uid=null,status='s_wait',srv={},ready=false;
 const t=k=>T[k][L],tr=a=>a[1+L];
 const today=(d=0)=>{const x=new Date();x.setDate(x.getDate()+d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const ICON={snd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>',mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg>',ck:'<svg class="ck" viewBox="0 0 24 24" role="img" aria-label="OK"><path d="M4 13l5 5L20 6"/></svg>'};
@@ -129,9 +1336,13 @@ const ICON={snd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5
 const fresh=(id,name='')=>({id,name,nt:0,ep:0,words:{},done:{},days:{}});
 let S={cur:'main',ps:{main:fresh('main')}};
 const key=()=>'st:'+(uid||'anon'),me=()=>S.ps[S.cur];
-const loadLocal=k=>{const s=ls.get(k);return s&&s.ps&&s.ps[s.cur]?s:null};
+const loadLocal=k=>{const s=ls.get(k);if(!s||!s.ps||!s.ps[s.cur])return null;for(const k in s.ps)s.ps[k]=up(s.ps[k]);return s};
+function up(p){ // progress saved before version 2.0 used some other words
+  if(!p||!p.words||!Object.keys(RENAMED).some(k=>p.words[k]))return p;
+  const w={...p.words};for(const k in RENAMED)if(w[k]){const n=RENAMED[k];if(!w[n]||w[k][2]>w[n][2])w[n]=w[k];delete w[k]}
+  return{...p,words:w}}
 function merge(a,b){
-  if(!a)return b;if(!b)return a;if(a.del||b.del)return{id:a.id,del:1};
+  a=up(a);b=up(b);if(!a)return b;if(!b)return a;if(a.del||b.del)return{id:a.id,del:1};
   const n=(b.nt||0)>(a.nt||0)?b:a;let r;
   if((a.ep||0)!==(b.ep||0))r={...((a.ep||0)>(b.ep||0)?a:b)};
   else{r={...a,words:{...a.words},done:{...b.done,...a.done},days:{...a.days}};
@@ -188,11 +1399,11 @@ const nextL=()=>{for(const u of lineU())for(const k of kinds(u))if(!me().done[u.
 
 /* ---- sound ---- */
 const synth=window.speechSynthesis;if(synth)synth.getVoices();
-const enVoice=()=>{const v=(synth?.getVoices()||[]).filter(v=>/^en[-_]/i.test(v.lang));return v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/en[-_]US/i.test(x.lang))||v[0]};
+const enVoice=()=>{const v=(synth?.getVoices()||[]).filter(v=>/^en[-_]/i.test(v.lang));return v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/en[-_]GB/i.test(x.lang))||v[0]};
 function say(txt,slow){
-  const v=enVoice(),rate=slow?.6:.9;
-  if(synth&&(v||!tts)){synth.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=v?v.lang:'en-GB';if(v)u.voice=v;u.rate=rate;window._u=u;synth.speak(u)}
-  else if(tts)tts.speak(txt,{rate:slow?.7:.9,language:'en'}).catch(()=>toast(t('noaudio')));
+  const v=enVoice(),rate=slow===2?.7:slow?.55:.9;
+  if(synth&&(v||!tts)){synth.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=v?v.lang:'en-US';if(v)u.voice=v;u.rate=rate;window._u=u;synth.speak(u)}
+  else if(tts)tts.speak(txt,{rate:slow?.7:.9,language:'en-US'}).catch(()=>toast(t('noaudio')));
   else toast(t('noaudio'))}
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)}
 const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;let mic=!!Rec,rec=null;
@@ -200,7 +1411,7 @@ const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;let mic=!!Rec
 /* ---- lessons ---- */
 const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const NUM={1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',20:'twenty',30:'thirty',100:'a hundred'};
-const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\bi'm\b/g,'i am').replace(/\bdon't\b/g,'do not').replace(/\b(what|it|where|there)'s\b/g,'$1 is').replace(/\b(\d+)( o'clock)?\b/g,(m,n,o)=>(NUM[n]||n)+(o||'')).replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\bi'm\b/g,'i am').replace(/\bcannot\b/g,'can not').replace(/\bcan't\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/(\w)n't\b/g,'$1 not').replace(/'re\b/g,' are').replace(/'ll\b/g,' will').replace(/'ve\b/g,' have').replace(/\b(what|it|where|there|that|he|she)'s\b/g,'$1 is').replace(/\b(\d+)( o'clock)?\b/g,(m,n,o)=>(NUM[n]||n)+(o||'')).replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 const U=id=>UNITS.find(u=>u.id===+id);
 function pick(id,w,mode){const pool=shuf(U(id).w.filter(x=>x[0]!==w[0]&&x[1]!==w[1]&&x[2]!==w[2])).slice(0,3);return{k:'pick',m:mode,id:id+':'+w[0],o:shuf([w,...pool]),a:w}}
 function start(id,k){
@@ -215,10 +1426,11 @@ function start(id,k){
     shuf(u.w).slice(0,3).forEach(a=>q.push({k:'type',a}));ps.slice(3,6).forEach(a=>q.push({k:'say',a}))}
   if(k==='d')q=u.d.map((a,i)=>({k:'rep',a,o:shuf([a,...WRONG[u.id][i].split(' ').map(r=>{const[x,y]=r.split('.');return U(x).d[y]})])}));
   open({u:u.id,kind:k,q})}
+function startTense(id){const x=TENSES.find(z=>z.id===id);open({tn:id,title:x.t[0],kind:'t',q:shuf(x.q).map(a=>({k:'gap',a,o:shuf(a.slice(1,4))}))})}
 function startReview(){let ids=shuf(due());if(!ids.length)ids=shuf(Object.keys(me().words).filter(k=>WORDS[k]));
   open({kind:'rev',q:ids.slice(0,20).map(id=>({k:'card',id,a:WORDS[id]}))})}
 function open(s){ses={...s,i:0,n:s.q.length,good:0,tot:s.q.filter(x=>!['new','rule'].includes(x.k)).length,st:null};render();scrollTo(0,0);auto()}
-const auto=()=>{const q=ses?.q[ses.i];if(q&&(q.k==='new'||q.k==='type'||q.k==='rep'||(q.k==='pick'&&q.m==='hear')))say(q.a[0])};
+const auto=()=>{const q=ses?.q[ses.i];if(q&&(q.k==='new'||q.k==='type'||q.k==='rep'||(q.k==='pick'&&q.m==='hear')))say(q.a[0],q.k==='new'?2:0)};
 function answer(ok,val){
   const q=ses.q[ses.i];ses.st={ok,val};tick();
   if(q.id&&(!q.re||!ok)&&(q.k==='card'||q.m!=='mean'||!me().words[q.id]||!ok)){
@@ -228,12 +1440,12 @@ function answer(ok,val){
   if(q.k==='card'){step();return}
   render();if(q.k!=='pick'||q.m!=='hear')say(q.k==='gap'?q.a[0].replace('___',q.a[1]):q.k==='rep'?q.a[3]:q.a[0]);$('#nx')?.focus({preventScroll:true})}
 function step(){ses.i++;ses.st=null;ses.b=null;ses.flip=0;ses.hd=null;
-  if(ses.i>=ses.q.length&&!ses.end){ses.end=1;if(ses.u)me().done[ses.u+ses.kind]=Date.now();save()}
+  if(ses.i>=ses.q.length&&!ses.end){ses.end=1;if(ses.u)me().done[ses.u+ses.kind]=Date.now();else if(ses.tn)me().done['t'+ses.tn]=Date.now();save()}
   render();scrollTo(0,0);if(!ses.end)auto()}
 function listen(){
-  const a=ses.q[ses.i].a[0];try{rec?.abort()}catch{}rec=new Rec();rec.lang='en-GB';rec.maxAlternatives=3;const mine=ses.i;let got=false;ses.li=1;render();
-  rec.onresult=e=>{if(!ses||ses.i!==mine)return;got=true;ses.li=0;const want=norm(a).split(' ');
-    let best=null;for(const r of e.results[0]){const h=norm(r.transcript).split(' '),pool=[...h],m=want.map(w=>{const j=pool.indexOf(w);if(j<0)return 0;pool.splice(j,1);return 1}),sc=m.reduce((x,y)=>x+y,0)/want.length;if(!best||sc>best.sc)best={sc,m,tx:r.transcript}}
+  const a=ses.q[ses.i].a[0];try{rec?.abort()}catch{}rec=new Rec();rec.lang='en-US';rec.maxAlternatives=3;const mine=ses.i;let got=false;ses.li=1;render();
+  rec.onresult=e=>{if(!ses||ses.i!==mine)return;got=true;ses.li=0;const want=a.split(' ').map(norm);
+    let best=null;for(const r of e.results[0]){const h=norm(r.transcript).split(' '),pool=[...h],m=want.map(w=>{let ok=1;for(const x of w.split(' ')){const j=pool.indexOf(x);if(j<0)ok=0;else pool.splice(j,1)}return ok}),sc=m.reduce((x,y)=>x+y,0)/want.length;if(!best||sc>best.sc)best={sc,m,tx:r.transcript}}
     ses.hd=best;if(best.sc>=.7)answer(true);else render()};
   rec.onerror=e=>{if(!ses||ses.i!==mine)return;ses.li=0;if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error))mic=false;render()};
   rec.onend=()=>{if(ses&&ses.i===mine&&!got&&ses.li){ses.li=0;render()}};
@@ -254,19 +1466,20 @@ function clean(p){ // keep only what a progress file may contain
   const o=x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.entries(x):[],n=x=>Number.isFinite(+x)?+x:0,r=fresh(String(p.id).slice(0,40),String(p.name||'').slice(0,24));
   if(p.del)return{id:r.id,del:1};r.nt=n(p.nt);r.ep=n(p.ep);
   for(const[k,v]of o(p.words))if(WORDS[k]&&Array.isArray(v)&&/^\d{4}-\d\d-\d\d$/.test(v[1]))r.words[k]=[Math.min(6,Math.max(0,n(v[0])|0)),v[1],n(v[2])];
-  for(const[k,v]of o(p.done))if(/^\d+[a-z]\d?$/.test(k))r.done[k]=n(v);
+  for(const[k,v]of o(p.done))if(/^(\d+[a-z]\d?|t[a-z]+)$/.test(k))r.done[k]=n(v);
   for(const[k,v]of o(p.days))if(/^\d{4}-\d\d-\d\d$/.test(k))r.days[k]=n(v);return r}
 function doImport(){const i=document.createElement('input');i.type='file';i.accept='.txt,.json,text/plain';i.id='impf';i.hidden=true;document.body.append(i);
   i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(d.app!=='next-stop-english')throw 0;for(const p of Object.values(d.ps)){if(!p?.id)continue;const c=clean(p);S.ps[c.id]=merge(S.ps[c.id],c)}fixCur();save();render();toast(t('impok'))}catch{toast(t('impno'))}i.remove()};i.click()}
 
 /* ---- views ---- */
 const sndBtns=x=>`<div class="snd"><button class="ghost" data-a="say" data-v="${esc(x)}">${ICON.snd}${t('listen')}</button><button class="ghost" data-a="slow" data-v="${esc(x)}">${t('slow')}</button></div>`;
-const li=a=>`<li><div><b lang="en">${esc(a[0])}</b><br><span class="mut">${esc(tr(a))}</span></div><button class="ghost sp" data-a="say" data-v="${esc(a[0])}" aria-label="${t('listen')}: ${esc(a[0])}">${ICON.snd}</button></li>`;
+const also=(a,c='')=>ALSO[a[0]]&&a.length===3?`<span class="mut also ${c}">${t('also')}<span lang="en">${ALSO[a[0]]}</span></span>`:'';
+const li=a=>`<li><div><b lang="en">${esc(a[0])}</b><br><span class="mut">${esc(tr(a))}</span>${also(a)}</div><button class="ghost sp" data-a="say" data-v="${esc(a[0])}" aria-label="${t('listen')}: ${esc(a[0])}">${ICON.snd}</button></li>`;
 function vSes(){
-  if(ses.end){const n=ses.u?U(ses.u).t[0]:t('review');return`<div class="ses end"><div class="blind">${esc(n)}</div><h2>${t(ses.u?'endt':'endr')}</h2><p>${t('score')}<b>${ses.good}${t('of')}${ses.tot}</b></p><div class="row" style="justify-content:center">${ses.u&&nextL()?`<button class="btn" id="nx" data-a="nextles">${t('cont')}</button>`:''}<button class="ghost" style="min-height:50px" data-a="home">${t('back')}</button></div></div>`}
+  if(ses.end){const n=ses.u?U(ses.u).t[0]:ses.title||t('review');return`<div class="ses end"><div class="blind">${esc(n)}</div><h2>${t(ses.u?'endt':ses.tn?'endg':'endr')}</h2><p>${t('score')}<b>${ses.good}${t('of')}${ses.tot}</b></p><div class="row" style="justify-content:center">${ses.u&&nextL()?`<button class="btn" id="nx" data-a="nextles">${t('cont')}</button>`:''}<button class="ghost" style="min-height:50px" data-a="home">${t(ses.tn?'backg':'back')}</button></div></div>`}
   const q=ses.q[ses.i],a=q.a,st=ses.st;let h='',f='';
   const nx=`<button class="btn" id="nx" data-a="step">${t('nextb')}</button>`;
-  if(q.k==='new'){h=`<p class="ask">${t(q.s?'newsent':'newword')}</p><div class="blind ${q.s?'sm':''}" lang="en">${esc(a[0])}</div><p class="mean">${esc(tr(a))}</p>${sndBtns(a[0])}`;f=nx}
+  if(q.k==='new'){h=`<p class="ask">${t(q.s?'newsent':'newword')}</p><div class="blind ${q.s?'sm':''}" lang="en">${esc(a[0])}</div><p class="mean">${esc(tr(a))}</p>${also(a,'c')}${sndBtns(a[0])}`;f=nx}
   if(q.k==='rule'){const g=U(q.u).g;h=`<h2 lang="en">${esc(g.t[0])}</h2><p class="mut" style="margin:6px 0 16px">${esc(tr(g.t))}</p><p>${esc(g.x[L])}</p><ul class="ex">${g.e.map(li).join('')}</ul>`;f=`<button class="btn" id="nx" data-a="step">${t('gready')}</button>`}
   if(q.k==='pick'||q.k==='gap'){
     const right=q.k==='gap'?a[1]:a[0],en=q.m==='en'||q.k==='gap';
@@ -312,8 +1525,15 @@ function vReview(){const d=due().length,any=Object.keys(me().words).length;retur
 function dictList(){const f=query.trim().toLowerCase();const m=a=>!f||a[0].toLowerCase().includes(f)||tr(a).toLowerCase().includes(f);
   const r=(f?UNITS:lineU()).map(u=>{const all=f&&(u.t[0]+' '+tr(u.t)).toLowerCase().includes(f),w=u.w.filter(a=>all||m(a)),p=u.p.filter(a=>all||m(a));return w.length+p.length?`<details class="gr" ${f?'open':''}><summary><h3 lang="en">${esc(u.t[0])}</h3><span class="mut">${esc(tr(u.t))}</span></summary><div class="two"><ul class="ex" style="margin-top:4px">${w.map(li).join('')}</ul><ul class="ex" style="margin-top:4px">${p.map(li).join('')}</ul></div></details>`:''}).join('');return r||`<p style="padding:24px 0">${t('none')}</p>`}
 const vDict=()=>`<div class="wrap page"><h2>${t('words')} & ${t('p').toLowerCase()}</h2><input class="fld" id="q" type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(query)}" style="margin-bottom:18px"><div id="lsw" ${query.trim()?'hidden':''}>${sw()}</div><div id="dl">${dictList()}</div></div>`;
-const vGram=()=>`<div class="wrap page"><h2 style="margin-bottom:18px">${t('grh')}</h2>${sw()}${lineU().map(u=>`<details class="gr"><summary><h3 lang="en">${esc(u.g.t[0])}</h3><span class="mut">${esc(tr(u.g.t))}</span></summary><p>${esc(u.g.x[L])}</p><ul class="ex">${u.g.e.map(li).join('')}</ul><button class="btn" data-a="les" data-v="${u.id}|g">${t('exer')}</button></details>`).join('')}</div>`;
+const rule=u=>`<details class="gr"><summary><h3 lang="en">${esc(u.g.t[0])}</h3><span class="mut">${esc(tr(u.g.t))}</span></summary><p>${esc(u.g.x[L])}</p><ul class="ex">${u.g.e.map(li).join('')}</ul><button class="btn" data-a="les" data-v="${u.id}|g">${t('exer')}</button></details>`;
+const pm=(a,i)=>li(a).replace('<li>',`<li><span class="pm" aria-hidden="true">${'+−?'[i]}</span>`);
+const GR={
+ tns:()=>`<h3 style="margin-top:4px">${t('tnsh')}</h3><ul class="ex" style="margin:10px 0 28px">${TENSES.map(x=>li(x.one[0]).replace('<li><div>',`<li><div><span class="mut" style="font-size:15px">${esc(x.t[0])}: ${esc(tr(x.t).toLowerCase())}</span><br>`)).join('')}</ul>${TENSES.map(x=>`<details class="gr"><summary><h3 lang="en">${esc(x.t[0])}</h3><span class="mut">${esc(tr(x.t))}</span>${me().done['t'+x.id]?ICON.ck:''}</summary><p class="use">${esc(x.use[L])}</p><ul class="ex">${x.f.map(pm).join('')}</ul><p style="margin-top:14px">${t('sig')}<b lang="en">${esc(x.sig)}</b></p><ul class="ex">${x.e.map(li).join('')}</ul><button class="btn" data-a="ten" data-v="${x.id}">${t('exer')}</button></details>`).join('')}`,
+ rls:()=>THEMES.map(h=>`<h3 style="margin:26px 0 10px">${esc(h[L])}</h3>${h[2].map(id=>rule(U(id))).join('')}`).join(''),
+ irr:()=>`<p class="mut" style="max-width:60ch">${t('irrb')}</p><ul class="ex two">${IRR.map(a=>li(a).replace('data-v="'+a[0],'data-v="'+a[0].replace(' / ',', ').replace('read, read, read','read, red, red'))).join('')}</ul>`};
+const vGram=()=>`<div class="wrap page"><h2 style="margin-bottom:18px">${t('grammar')}</h2><div class="lines g" role="group" aria-label="${t('grammar')}">${['tns','rls','irr'].map(k=>`<button data-a="gsec" data-v="${k}" aria-pressed="${gs===k}">${t(k)}</button>`).join('')}</div>${GR[gs]()}</div>`;
 const nm=p=>p.name||t('me');
+const ver=()=>`<p class="ver">Next Stop English<br>${t('ver')} ${VER}, ${VERDATE}<br>© Mr Music</p>`;
 function vProf(){const p=me(),live=Object.values(S.ps).filter(x=>!x.del),ds=[-6,-5,-4,-3,-2,-1,0].map(i=>{const d=new Date();d.setDate(d.getDate()+i);return[t('dn').split(' ')[(d.getDay()+6)%7],p.days[today(i)]||0]}),mx=Math.max(20,...ds.map(d=>d[1]));
   const form=ui.form==='add'||ui.form==='ren'?`<form id="pf" class="row" style="margin-top:14px"><input class="fld" id="pn" maxlength="24" required aria-label="${t('name')}" placeholder="${t('name')}" value="${ui.form==='ren'?esc(p.name):''}" style="margin:0;max-width:260px"><button class="btn">${t('save')}</button><button type="button" class="ghost" data-a="nof">${t('cancel')}</button></form>`
    :ui.form?`<div style="margin-top:14px"><p><b>${t('sure')}${esc(nm(p))}.</b> ${t('sureb')}</p><div class="row" style="margin-top:10px"><button class="btn" data-a="wipe">${t('yes')}</button><button class="ghost" data-a="nof">${t('cancel')}</button></div></div>`
@@ -321,7 +1541,7 @@ function vProf(){const p=me(),live=Object.values(S.ps).filter(x=>!x.del),ds=[-6,
   return`<div class="wrap page"><h2>${t('who')}</h2><p class="mut" style="margin-bottom:16px">${t('whob')}</p><div class="row">${live.map(x=>`<button class="prof" data-a="who" data-v="${esc(x.id)}" aria-pressed="${x.id===S.cur}">${esc(nm(x))}</button>`).join('')}</div>${form}
 <div class="sec" style="margin-top:26px"><h3>${t('week')}</h3><div class="days">${ds.map(d=>`<div><i><s style="height:${100*d[1]/mx}%"></s></i>${d[0]}<br><b>${d[1]}</b></div>`).join('')}</div></div><div class="sec"><h3>${t('sync')}</h3><p id="sync">${t(status)}</p></div>
 <div class="sec"><h3>${t('mvh')}</h3><p class="mut" style="max-width:60ch;margin-bottom:12px">${t('mvb')}</p><div class="row"><button class="ghost" data-a="exp">${t('exp')}</button><button class="ghost" data-a="imp">${t('imp')}</button></div></div>
-<div class="sec"><h3>${t('insth')}</h3>${alone()?`<p>${t('insto')}</p>`:`${ip?`<button class="ibtn" style="margin:0 0 12px" data-a="install">${DL}${t('inst')}</button>`:''}<p class="mut" style="max-width:60ch">${t(ios?'insti':'instm')}</p>`}</div></div>`}
+<div class="sec"><h3>${t('insth')}</h3>${alone()?`<p>${t('insto')}</p>`:`${ip?`<button class="ibtn" style="margin:0 0 12px" data-a="install">${DL}${t('inst')}</button>`:''}<p class="mut" style="max-width:60ch">${t(ios?'insti':'instm')}</p>`}</div>${ver()}</div>`}
 const TABS={learn:[vLearn,'M5 17V6q0-2 2-2h10q2 0 2 2v11zM5 11h14M8 17v3M16 17v3'],review:[vReview,'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5'],dict:[vDict,'M5 4h12q2 0 2 2v14H7q-2 0-2-2zM5 18q0-2 2-2h12'],grammar:[vGram,'M4 20L14 6l4 3L8 21zM13 8l4 3M4 4h6'],profile:[vProf,'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21q0-6 8-6t8 6']};
 function render(){
   document.documentElement.lang=L?'bs':'sl';$('#l-sl').setAttribute('aria-pressed',!L);$('#l-bs').setAttribute('aria-pressed',!!L);document.body.classList.toggle('play',!!ses);
@@ -330,7 +1550,7 @@ function render(){
 const A={install:doInstall,exp:doExport,imp:doImport,
   lang(v){L=v==='bs'?1:0;ls.set('lang',v);render()},tab(v){tab=v;ui={};render();scrollTo(0,0)},
   line(v){line=v;ls.set('line',v);render()},
-  say(v){say(v)},slow(v){say(v,1)},les(v){start(...v.split('|'))},nextles(){const n=nextL();if(n)start(n.u.id,n.k)},revnow(){if(Object.keys(me().words).length)startReview()},
+  say(v){say(v)},slow(v){say(v,1)},les(v){start(...v.split('|'))},ten(v){startTense(v)},gsec(v){gs=v;render()},nextles(){const n=nextL();if(n)start(n.u.id,n.k)},revnow(){if(Object.keys(me().words).length)startReview()},
   home(){try{rec?.abort()}catch{}synth?.cancel();ses=null;render();scrollTo(0,0)},step,
   opt(v){const q=ses.q[ses.i],o=q.o[+v];answer(q.k==='gap'?o===q.a[1]:q.k==='rep'?o[3]===q.a[3]:o[0]===q.a[0],+v)},
   tile(v){ses.b.push(+v);render()},untile(v){ses.b.splice(+v,1);render()},
@@ -346,8 +1566,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const v=$('#pn').value
 document.addEventListener('keydown',e=>{if(!ses||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){const b=$('.foot .btn')||$('#nx');if(b&&!b.disabled){e.preventDefault();b.click()}}
   else if(/^[1-4]$/.test(e.key)&&e.target.tagName!=='INPUT')document.querySelectorAll('.opts button:not(:disabled)')[e.key-1]?.click()});
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,line,ses:ses&&{...ses,li:0},query,ui}));
-const boot=d=>{S=loadLocal('st:'+(ls.get('last')||'anon'))||S;fixCur();if(d?.tab&&TABS[d.tab]){tab=d.tab;line=d.line||line;ses=d.ses||null;query=d.query||'';ui=d.ui||{}}render();connect().catch(()=>setStatus('s_loc'))};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,line,gs,ses:ses&&{...ses,li:0},query,ui}));
+const boot=d=>{S=loadLocal('st:'+(ls.get('last')||'anon'))||S;fixCur();if(d?.tab&&TABS[d.tab]){tab=d.tab;line=d.line||line;gs=GR[d.gs]?d.gs:gs;ses=d.ses||null;query=d.query||'';ui=d.ui||{}}render();connect().catch(()=>setStatus('s_loc'))};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
