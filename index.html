@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="sl"><head><meta charset="utf-8">
+<title>Next Stop English</title>
+<script>addEventListener("beforeinstallprompt",e=>{e.preventDefault();window._ip=e;window.onIp?.()});if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});navigator.storage?.persist?.().catch?.(()=>{});</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#c8102e"><meta name="apple-mobile-web-app-title" content="Next Stop">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1416);--ink:light-dark(#1f1719,#f8eeee);--mut:light-dark(#685a5d,#bfaeb1);--line:light-dark(#e4d9da,#44353a);--soft:light-dark(#f8eff0,#2a1f23);--red:light-dark(#c8102e,#d6203d);--redink:light-dark(#b00c26,#ff8b9b);--sky:light-dark(#a9daee,#17364a);--ok:light-dark(#11703c,#7ddc9f);--okbg:light-dark(#dff3e6,#173524);--badbg:light-dark(#fde3e5,#4a1a23);--yel:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}body{background:var(--bg);color:var(--ink);font:17px/1.5 Cabin,"Gill Sans",sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:700;line-height:1.08;text-wrap:balance}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:20px;line-height:1.2}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.mut{color:var(--mut)}[hidden]{display:none!important}
+.btn{background:var(--red);color:#fff;font-weight:700;border-radius:8px;padding:12px 24px;min-height:50px}.btn:disabled{opacity:.4;cursor:default}
+.ghost{border:2px solid var(--line);border-radius:8px;padding:8px 16px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+header .wrap{display:flex;align-items:center;gap:8px 20px;min-height:60px}
+.brand{font:700 21px/1 "Cabin Condensed",Cabin,sans-serif;margin-right:auto}
+.lang{display:flex;border:2px solid #fff;border-radius:8px;overflow:hidden}.lang button{padding:0 12px;font-weight:700;min-height:40px;color:#fff}.lang [aria-pressed=true]{background:#fff;color:#b00c26}
+header :focus-visible{outline-color:var(--yel);outline-offset:-3px}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:2px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;font-weight:600;min-height:62px;color:var(--mut);position:relative;padding:0 2px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current=page]{color:var(--redink)}nav [aria-current=page]::before{content:"";position:absolute;top:-2px;left:18%;right:18%;height:4px;background:var(--red)}
+.badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--yel);color:#1f1719;border-radius:9px;font-size:13px;line-height:18px;min-width:18px;padding:0 4px;text-align:center}.badge:empty{display:none}
+@media(min-width:860px){body{padding-bottom:40px}nav{position:static;border-top:0;border-bottom:2px solid var(--line);justify-content:center}nav button{flex:none;grid-auto-flow:column;gap:8px;font-size:16px;padding:0 22px;min-height:56px}nav [aria-current=page]::before{top:auto;bottom:-2px;left:12px;right:12px}.badge{position:static}}
+body.play nav{display:none}
+#toast{position:fixed;left:50%;translate:-50%;bottom:96px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;z-index:9;width:max-content;max-width:90vw}
+</style>
+<header><div class="wrap"><div class="brand">Next Stop English</div><div class="lang" role="group" aria-label="Jezik"><button id="l-sl" data-a="lang" data-v="sl" lang="sl" aria-label="Slovenščina">SL</button><button id="l-bs" data-a="lang" data-v="bs" lang="bs" aria-label="Bosanski">BS</button></div></div></header>
+<nav id="nav"></nav>
+<style>
+.hero{background:var(--sky);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);padding-top:28px}
+.hero p{font-size:18px;margin:10px 0 18px;max-width:34em}
+.hero svg{display:block;width:100%;margin-top:14px}
+@media(min-width:680px){.hero .wrap{grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:24px;align-items:end}.hero .txt{padding-bottom:44px;align-self:center}}
+.road{height:16px;background:#3a3236;margin-top:-1px}
+.lines{display:inline-flex;border-radius:8px;overflow:hidden;background:var(--bg);border:2px solid var(--red);margin-bottom:20px}.lines button{padding:0 18px;font-weight:700}.lines [aria-pressed=true]{background:var(--red);color:#fff}.lines :focus-visible{outline-offset:-4px}
+.hero .txt>.btn{margin:0 10px 10px 0}.hero .txt>button{vertical-align:top}.hero .ibtn svg{width:22px;margin:0}.ibtn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:10px 18px;border-radius:8px;border:2px solid var(--red);background:var(--bg);font-weight:700}.ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.stats{display:flex;flex-wrap:wrap;gap:6px 28px;padding-block:18px}.stats b{font-size:22px}
+.route{list-style:none;margin:0;padding:6px 0 32px}
+.stop{position:relative;padding:0 0 26px 48px}.stop::before{content:"";position:absolute;left:13px;top:14px;bottom:-14px;width:8px;background:var(--line)}.stop.full::before{background:var(--red)}.stop:last-child::before{display:none}
+.stop::after{content:"";position:absolute;left:4px;top:7px;width:26px;height:26px;border-radius:50%;border:6px solid var(--line);background:var(--bg)}.stop.now::after,.stop.full::after{border-color:var(--red)}.stop.full::after{background:var(--red)}.stop.now::after{background:var(--yel)}
+.stop summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;min-height:44px;padding-top:6px;list-style:none}.stop summary::-webkit-details-marker{display:none}.stop summary span:last-child{margin-left:auto}
+.les{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding-top:8px}
+.les button{text-align:left;background:var(--soft);border-radius:8px;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:center;line-height:1.25}.les button:hover{background:var(--line)}.les .nx{background:var(--yel);color:#1f1719}.les .nx:hover{background:#ffc91a}
+.ck{width:20px;height:20px;flex:none;stroke:var(--ok);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.page{padding-block:30px}.page>h2+p{margin-top:8px}
+</style>
+<style>
+.ses{max-width:680px;margin:auto;padding:18px 16px 180px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:26px}.bar{flex:1;height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);transition:width .25s}
+.x{width:44px;font-size:28px;line-height:1}
+.ask{color:var(--mut);margin-bottom:10px}
+.blind{background:#1f1719;color:var(--yel);font:700 clamp(30px,8vw,48px)/1.12 "Cabin Condensed",Cabin,sans-serif;border-radius:8px;padding:34px 20px;text-align:center;overflow-wrap:break-word;border:6px solid #3a3236}.blind.sm{font-size:clamp(23px,5.6vw,32px);padding:26px 18px}
+.mean{font-size:24px;text-align:center;font-weight:600;margin-top:18px}
+.snd{display:flex;justify-content:center;gap:10px;margin:18px 0;flex-wrap:wrap}.snd button,.sp{display:inline-flex;align-items:center;gap:8px}.sp svg,.snd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.big{font-size:clamp(24px,6vw,32px);font-weight:700;line-height:1.2;margin-bottom:6px}
+.opts{display:grid;gap:10px;margin-top:20px}.opts button{border:2px solid var(--line);border-radius:8px;padding:14px 18px;text-align:left;font-size:19px;font-weight:600}.opts button:not(:disabled):hover{border-color:var(--mut)}.opts button:disabled{cursor:default;opacity:1}
+.opts .r{background:var(--okbg);border-color:var(--ok)}.opts .w{background:var(--badbg);border-color:var(--redink)}
+.gap{display:inline-block;min-width:2.2em;border-bottom:4px solid var(--red);text-align:center;color:var(--redink)}
+.slot{min-height:66px;border-bottom:3px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;margin:18px 0}.tiles{display:flex;flex-wrap:wrap;gap:8px}.tile{border:2px solid var(--line);border-radius:8px;padding:8px 14px;font-size:19px;font-weight:600;background:var(--bg)}.tile:disabled{opacity:.25}
+.ses input,.fld{width:100%;border:2px solid var(--mut);background:var(--bg);border-radius:8px;padding:14px;font-size:20px;margin-top:14px}
+.foot{position:fixed;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}.foot.ok{background:var(--okbg)}.foot.no{background:var(--badbg)}.foot>div{max-width:648px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.foot p{flex:1 1 220px;line-height:1.35}
+.heard .y{color:var(--ok);font-weight:700}.heard .n{color:var(--redink);text-decoration:underline wavy}
+.ex{list-style:none;padding:0;margin:20px 0 0}.ex li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.ex li>div{flex:1;line-height:1.3}.ex b{font-size:18px}.ex .ghost{padding:8px 10px}
+.two{display:grid;gap:0 36px}@media(min-width:760px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.end{text-align:center;padding-top:5vh}.end .blind{margin-bottom:26px}.end p{margin:10px 0 24px;font-size:19px}
+.sec{border-top:2px solid var(--line);padding:20px 0}.sec h3{margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prof{border:2px solid var(--line);border-radius:8px;padding:10px 18px;font-weight:700}.prof[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;max-width:520px;text-align:center;font-size:14px}.days i{display:flex;align-items:flex-end;height:90px;background:var(--soft);border-radius:6px;overflow:hidden;margin-bottom:4px}.days i s{width:100%;background:var(--red)}
+.gr{border-top:2px solid var(--line);padding:6px 0}.gr summary{cursor:pointer;min-height:48px;display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}.gr p{max-width:65ch}.gr .btn{margin:16px 0}
+</style>
+<main id="app"></main><div id="toast" role="status" hidden></div>
+<script src="content.js"></script>
+<script src="work.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T={ // UI text: [slovensko, bosanski]
+learn:['Učenje','Učenje'],review:['Ponavljanje','Ponavljanje'],dict:['Slovar','Rječnik'],grammar:['Slovnica','Gramatika'],profile:['Profil','Profil'],
+next:['Naslednja postaja: ','Sljedeća stanica: '],go:['Začni','Počni'],cont:['Nadaljuj','Nastavi'],
+intro:['Dvanajst postaj te popelje od prvega pozdrava do pogovora o včerajšnjem dnevu.','Dvanaest stanica vodi te od prvog pozdrava do razgovora o jučerašnjem danu.'],
+alldone:['Zadnja postaja je za tabo','Zadnja stanica je iza tebe'],alldone2:['Vse lekcije so opravljene. S ponavljanjem si besede zapomniš za dolgo.','Sve lekcije su završene. Ponavljanjem riječi pamtiš dugoročno.'],
+streak:['dni zapored','dana zaredom'],known:['naučenih besed','naučenih riječi'],today:['odgovorov danes','odgovora danas'],
+w1:['Besede, 1. del','Riječi, 1. dio'],w2:['Besede, 2. del','Riječi, 2. dio'],p:['Stavki','Rečenice'],p1:['Stavki, 1. del','Rečenice, 1. dio'],p2:['Stavki, 2. del','Rečenice, 2. dio'],d:['Pogovor z voznikom','Razgovor s vozačem'],base:['Osnove','Osnove'],work:['Skladišče','Skladište'],lines:['Izberi progo','Izaberi liniju'],
+introw:['Osem postaj o delu z vozniki: prihod, čakanje, rampa, naklad, razklad in papirji.','Osam stanica o radu s vozačima: dolazak, čekanje, rampa, utovar, istovar i papiri.'],qrep:['Voznik pravi. Izberi svoj odgovor.','Vozač kaže. Izaberi svoj odgovor.'],g:['Slovnica','Gramatika'],l:['Poslušanje in izgovor','Slušanje i izgovor'],
+newword:['Nova beseda. Poslušaj in ponovi na glas.','Nova riječ. Poslušaj i ponovi naglas.'],newsent:['Nov stavek. Poslušaj in ponovi na glas.','Nova rečenica. Poslušaj i ponovi naglas.'],
+listen:['Poslušaj','Poslušaj'],slow:['Počasi','Sporo'],
+qmean:['Kaj pomeni?','Šta znači?'],qen:['Kako se reče po angleško?','Kako se kaže na engleskom?'],qhear:['Kaj slišiš?','Šta čuješ?'],qgap:['Izberi pravo besedo.','Izaberi pravu riječ.'],qbuild:['Sestavi stavek v angleščini.','Sastavi rečenicu na engleskom.'],qtype:['Poslušaj in zapiši v angleščini.','Poslušaj i napiši na engleskom.'],qsay:['Preberi na glas.','Pročitaj naglas.'],
+check:['Preveri','Provjeri'],nextb:['Naprej','Dalje'],right:['Pravilno!','Tačno!'],wrong:['Pravilno je: ','Tačno je: '],again:['To vprašanje se bo še ponovilo.','Ovo pitanje će se ponoviti.'],
+speak:['Govori','Govori'],listening:['Poslušam …','Slušam …'],said:['Izgovorjeno','Izgovoreno'],skip:['Preskoči','Preskoči'],heard:['Slišim: ','Čujem: '],tryagain:['Poskusi še enkrat ali nadaljuj.','Pokušaj ponovo ili nastavi.'],
+nomic:['Prepoznavanje govora tukaj ni na voljo. Poslušaj, ponovi na glas in primerjaj.','Prepoznavanje govora ovdje nije dostupno. Poslušaj, ponovi naglas i uporedi.'],noaudio:['Zvok v tem brskalniku ni na voljo.','Zvuk u ovom pregledniku nije dostupan.'],
+gready:['Začni vaje','Počni vježbe'],close:['Zapri lekcijo','Zatvori lekciju'],typehere:['Tvoj odgovor','Tvoj odgovor'],
+endt:['Postaja opravljena','Stanica završena'],endr:['Ponavljanje končano','Ponavljanje završeno'],score:['Prvič pravilno: ','Iz prve tačno: '],of:[' od ',' od '],back:['Nazaj na progo','Nazaj na liniju'],
+rev0:['Danes ni ničesar za ponoviti','Danas nema ništa za ponavljanje'],rev0b:['Besede iz lekcij pridejo sem naslednji dan in potem vse redkeje, ko jih že znaš.','Riječi iz lekcija dolaze ovdje sljedeći dan, a zatim sve rjeđe kako ih naučiš.'],
+rev1:['Besede, ki čakajo: ','Riječi koje čekaju: '],rev1b:['Povej besedo po angleško, nato obrni kartico in pošteno oceni, ali jo znaš.','Reci riječ na engleskom, zatim okreni karticu i pošteno ocijeni znaš li je.'],revgo:['Začni ponavljanje','Počni ponavljanje'],revany:['Vadi že naučene besede','Vježbaj naučene riječi'],
+flip:['Obrni kartico','Okreni karticu'],dont:['Ne znam','Ne znam'],know:['Znam','Znam'],
+search:['Išči besedo ali stavek','Traži riječ ili rečenicu'],none:['Ni zadetkov. Poskusi s krajšo besedo.','Nema rezultata. Pokušaj s kraćom riječi.'],words:['Besede','Riječi'],
+grh:['Vsa pravila na enem mestu','Sva pravila na jednom mjestu'],exer:['Vaje','Vježbe'],
+who:['Kdo se uči?','Ko uči?'],whob:['Vsak ima svoj napredek.','Svako ima svoj napredak.'],add:['Dodaj osebo','Dodaj osobu'],name:['Ime','Ime'],save:['Shrani','Sačuvaj'],cancel:['Prekliči','Odustani'],me:['Jaz','Ja'],rename:['Spremeni ime','Promijeni ime'],del:['Izbriši osebo','Obriši osobu'],reset:['Začni znova od začetka','Počni ponovo od početka'],
+sure:['To izbriše ves napredek osebe ','Ovo briše sav napredak osobe '],sureb:['Tega ni mogoče razveljaviti.','To se ne može poništiti.'],yes:['Izbriši','Obriši'],
+week:['Zadnjih 7 dni','Zadnjih 7 dana'],sync:['Shranjevanje','Čuvanje napretka'],s_wait:['Povezujem se …','Povezujem se …'],s_ok:['Napredek je shranjen v tvojem računu in je enak na telefonu in računalniku.','Napredak je sačuvan na tvom nalogu i isti je na telefonu i računaru.'],s_loc:['Napredek je shranjen samo v tej napravi.','Napredak je sačuvan samo na ovom uređaju.'],
+inst:['Namesti aplikacijo','Instaliraj aplikaciju'],insth:['Namestitev','Instalacija'],insto:['Aplikacija je nameščena.','Aplikacija je instalirana.'],
+instm:['Če gumb za namestitev ne deluje: v Chromu odpri meni s tremi pikami in izberi »Namesti aplikacijo« ali »Dodaj na začetni zaslon«.','Ako dugme za instalaciju ne radi: u Chromeu otvori meni s tri tačke i izaberi „Instaliraj aplikaciju“ ili „Dodaj na početni ekran“.'],
+insti:['Na iPhonu: v Safariju izberi Deli in nato »Dodaj na začetni zaslon«.','Na iPhoneu: u Safariju izaberi Podijeli, pa „Dodaj na početni ekran“.'],
+mvh:['Prenos napredka na drugo napravo','Prenos napretka na drugi uređaj'],mvb:['Tukaj shrani datoteko z napredkom in jo pošlji sebi. Na drugi napravi jo naloži: napredek se združi, nič se ne izgubi.','Ovdje sačuvaj fajl s napretkom i pošalji ga sebi. Na drugom uređaju ga učitaj: napredak se spaja, ništa se ne gubi.'],
+exp:['Shrani napredek','Sačuvaj napredak'],imp:['Naloži napredek','Učitaj napredak'],impok:['Napredek je združen.','Napredak je spojen.'],impno:['To ni datoteka z napredkom iz te aplikacije.','Ovo nije fajl s napretkom iz ove aplikacije.'],
+dn:['po to sr če pe so ne','po ut sr če pe su ne']};
+const ls={get(k){try{return JSON.parse(localStorage.getItem('nse:'+k))}catch{return null}},set(k,v){try{localStorage.setItem('nse:'+k,JSON.stringify(v))}catch{}}};
+const sp=s=>s.split('\n').map(l=>l.trim().split('|'));
+UNITS.forEach(u=>{u.t=u.t.split('|');u.w=sp(u.w);u.p=sp(u.p);u.d=u.d?sp(u.d):null;u.line=u.line||'base';u.g.t=u.g.t.split('|');u.g.e=sp(u.g.e);u.g.q=sp(u.g.q)});
+const KINDS={base:['w1','w2','p','g','l'],work:['w1','w2','p1','p2','g','l','d']},kinds=u=>KINDS[u.line],WORDS={};UNITS.forEach(u=>u.w.forEach(w=>WORDS[u.id+':'+w[0]]=w));
+let L=ls.get('lang')==='bs'?1:0,tab='learn',line=ls.get('line')==='work'?'work':'base',ses=null,ui={},query='',db=null,user=null,tts=null,uid=null,status='s_wait',srv={},ready=false;
+const t=k=>T[k][L],tr=a=>a[1+L];
+const today=(d=0)=>{const x=new Date();x.setDate(x.getDate()+d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const ICON={snd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>',mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg>',ck:'<svg class="ck" viewBox="0 0 24 24" role="img" aria-label="OK"><path d="M4 13l5 5L20 6"/></svg>'};
+
+/* ---- progress: one document per learner, merged between devices ---- */
+const fresh=(id,name='')=>({id,name,nt:0,ep:0,words:{},done:{},days:{}});
+let S={cur:'main',ps:{main:fresh('main')}};
+const key=()=>'st:'+(uid||'anon'),me=()=>S.ps[S.cur];
+const loadLocal=k=>{const s=ls.get(k);return s&&s.ps&&s.ps[s.cur]?s:null};
+function merge(a,b){
+  if(!a)return b;if(!b)return a;if(a.del||b.del)return{id:a.id,del:1};
+  const n=(b.nt||0)>(a.nt||0)?b:a;let r;
+  if((a.ep||0)!==(b.ep||0))r={...((a.ep||0)>(b.ep||0)?a:b)};
+  else{r={...a,words:{...a.words},done:{...b.done,...a.done},days:{...a.days}};
+    for(const k in b.words||{}){const x=r.words[k],y=b.words[k];if(!x||y[2]>x[2])r.words[k]=y}
+    for(const k in b.days||{})r.days[k]=Math.max(r.days[k]||0,b.days[k])}
+  r.name=n.name;r.nt=n.nt||0;return r}
+const canon=o=>o&&typeof o==='object'?(Array.isArray(o)?'['+o.map(canon)+']':'{'+Object.keys(o).sort().map(k=>k+':'+canon(o[k]))+'}'):JSON.stringify(o);
+function fixCur(){if(!me()||me().del)S.cur=(Object.values(S.ps).find(p=>!p.del)||(S.ps.main=fresh('main'))).id}
+let timer=0,busy=false;const later=(ms=900)=>{if(!timer)timer=setTimeout(()=>{timer=0;push()},ms)};
+function save(){ls.set(key(),S);later()}
+async function push(){
+  if(!db||!uid||!ready||busy)return;busy=true;
+  try{for(const p of Object.values(S.ps)){
+    const c=canon(p);if(srv[p.id]===c)continue;
+    if(!srv[p.id]&&(p.del||(!p.name&&!Object.keys(p.words).length&&!Object.keys(p.done).length)))continue;
+    await db.doc('data/users/'+uid+'/'+p.id).set(JSON.parse(JSON.stringify(p)));srv[p.id]=c}
+    setStatus('s_ok')}
+  catch(e){if(e&&e.code==='invalid_argument'){setStatus('s_loc');db=null}else{setStatus('s_loc');later(15000)}}
+  busy=false;
+  if(db&&Object.values(S.ps).some(p=>srv[p.id]&&srv[p.id]!==canon(p))&&status==='s_ok')later()}
+function setStatus(s){status=s;const e=$('#sync');if(e)e.textContent=t(s)}
+async function connect(){
+  if(!window.claude?.use){setStatus('s_loc');return}
+  claude.use('tts').then(x=>tts=x).catch(()=>{});
+  [db,user]=await Promise.all([claude.use('db').catch(()=>null),claude.use('user').catch(()=>null)]);
+  uid=user?await user.id().catch(()=>null):null;
+  if(!db||!uid){setStatus('s_loc');uid=null;return}
+  const anon=ls.get('last')?null:loadLocal('st:anon'),mine=loadLocal(key());
+  // `cur` progress made before the account answered is merged in, never dropped
+  const base=mine||anon||{cur:'main',ps:{main:fresh('main')}},live=ls.get('last')===uid||!ls.get('last')?S:null;
+  if(live)for(const k in live.ps)base.ps[k]=merge(base.ps[k],live.ps[k]);
+  if(live&&live.ps[live.cur])base.cur=live.cur;
+  S=base;fixCur();ls.set('last',uid);ls.set(key(),S);if(!ses)render();
+  const slow=setTimeout(()=>setStatus('s_loc'),10000);
+  db.collection('data/users/'+uid).onSnapshot(q=>{
+    if(q.metadata.hasPendingWrites)return;
+    let ch=false;
+    q.docs.forEach(d=>{const x=JSON.parse(JSON.stringify(d.data()));if(!x||!x.id)return;
+      if(!q.metadata.fromCache)srv[x.id]=canon(x);
+      const m=merge(S.ps[x.id],x);if(canon(m)!==canon(S.ps[x.id]||0)){S.ps[x.id]=m;ch=true}});
+    if(!q.metadata.fromCache){clearTimeout(slow);ready=true;setStatus('s_ok')}
+    fixCur();
+    if(ch){ls.set(key(),S);if(!ses&&!ui.form&&document.activeElement?.tagName!=='INPUT')render()}
+    if(ready)later()
+  },()=>{clearTimeout(slow);db=null;setStatus('s_loc')});
+}
+const GAPS=[0,1,2,4,9,21,45];
+function mark(id,ok){const p=me(),b=p.words[id]?.[0]||0,n=ok?Math.min(b+1,6):1;p.words[id]=[n,today(GAPS[n]),Date.now()]}
+function tick(){const d=me().days,k=today();d[k]=(d[k]||0)+1}
+const due=()=>Object.keys(me().words).filter(k=>WORDS[k]&&me().words[k][1]<=today());
+function streak(){const d=me().days;let n=0,i=d[today()]?0:-1;while(d[today(i)]){n++;i--}return n}
+const lineU=()=>UNITS.filter(u=>u.line===line);
+const nextL=()=>{for(const u of lineU())for(const k of kinds(u))if(!me().done[u.id+k])return{u,k};return null};
+
+/* ---- sound ---- */
+const synth=window.speechSynthesis;if(synth)synth.getVoices();
+const enVoice=()=>{const v=(synth?.getVoices()||[]).filter(v=>/^en[-_]/i.test(v.lang));return v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/en[-_]US/i.test(x.lang))||v[0]};
+function say(txt,slow){
+  const v=enVoice(),rate=slow?.6:.9;
+  if(synth&&(v||!tts)){synth.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=v?v.lang:'en-GB';if(v)u.voice=v;u.rate=rate;window._u=u;synth.speak(u)}
+  else if(tts)tts.speak(txt,{rate:slow?.7:.9,language:'en'}).catch(()=>toast(t('noaudio')));
+  else toast(t('noaudio'))}
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)}
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;let mic=!!Rec,rec=null;
+
+/* ---- lessons ---- */
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const NUM={1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',20:'twenty',30:'thirty',100:'a hundred'};
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\bi'm\b/g,'i am').replace(/\bdon't\b/g,'do not').replace(/\b(what|it|where|there)'s\b/g,'$1 is').replace(/\b(\d+)( o'clock)?\b/g,(m,n,o)=>(NUM[n]||n)+(o||'')).replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const U=id=>UNITS.find(u=>u.id===+id);
+function pick(id,w,mode){const pool=shuf(U(id).w.filter(x=>x[0]!==w[0]&&x[1]!==w[1]&&x[2]!==w[2])).slice(0,3);return{k:'pick',m:mode,id:id+':'+w[0],o:shuf([w,...pool]),a:w}}
+function start(id,k){
+  const u=U(id);let q=[];
+  if(k[0]==='w'){const ws=k==='w1'?u.w.slice(0,6):u.w.slice(6);
+    for(let i=0;i<6;i+=3){const g=ws.slice(i,i+3);g.forEach(w=>q.push({k:'new',a:w}));shuf(g).forEach(w=>q.push(pick(id,w,'mean')))}
+    shuf(ws).forEach((w,i)=>q.push(pick(id,w,i%2?'hear':'en')))}
+  if(k[0]==='p')for(let i=k==='p2'?6:0,z=i+6;i<z;i+=2){const g=u.p.slice(i,i+2);g.forEach(w=>q.push({k:'new',s:1,a:w}));
+    g.forEach(a=>{const own=a[0].split(' '),lo=own.map(norm);const ex=shuf([...new Set(u.p.filter(x=>x!==a).flatMap(x=>x[0].replace(/[.,?!]/g,'').split(' ')))].filter(x=>!lo.includes(norm(x))&&x===x.toLowerCase())).slice(0,2);q.push({k:'build',a,tl:shuf([...own,...ex])})})}
+  if(k==='g')q=[{k:'rule',u:u.id},...shuf(u.g.q).map(a=>({k:'gap',a,o:shuf(a.slice(1,4))}))];
+  if(k==='l'){const ps=shuf(u.p);ps.slice(0,3).forEach(a=>q.push({k:'pick',m:'hear',s:1,a,o:shuf([a,...shuf(u.p.filter(x=>x!==a)).slice(0,2)])}));
+    shuf(u.w).slice(0,3).forEach(a=>q.push({k:'type',a}));ps.slice(3,6).forEach(a=>q.push({k:'say',a}))}
+  if(k==='d')q=u.d.map((a,i)=>({k:'rep',a,o:shuf([a,...WRONG[u.id][i].split(' ').map(r=>{const[x,y]=r.split('.');return U(x).d[y]})])}));
+  open({u:u.id,kind:k,q})}
+function startReview(){let ids=shuf(due());if(!ids.length)ids=shuf(Object.keys(me().words).filter(k=>WORDS[k]));
+  open({kind:'rev',q:ids.slice(0,20).map(id=>({k:'card',id,a:WORDS[id]}))})}
+function open(s){ses={...s,i:0,n:s.q.length,good:0,tot:s.q.filter(x=>!['new','rule'].includes(x.k)).length,st:null};render();scrollTo(0,0);auto()}
+const auto=()=>{const q=ses?.q[ses.i];if(q&&(q.k==='new'||q.k==='type'||q.k==='rep'||(q.k==='pick'&&q.m==='hear')))say(q.a[0])};
+function answer(ok,val){
+  const q=ses.q[ses.i];ses.st={ok,val};tick();
+  if(q.id&&(!q.re||!ok)&&(q.k==='card'||q.m!=='mean'||!me().words[q.id]||!ok)){
+    // a word moves up at most once per day, any miss sends it back to tomorrow
+    const w=me().words[q.id];if(!ok||!w||w[1]<=today())mark(q.id,ok)}
+  if(ok&&!q.re)ses.good++;if(!ok&&q.k!=='say')ses.q.push({...q,re:1});save();
+  if(q.k==='card'){step();return}
+  render();if(q.k!=='pick'||q.m!=='hear')say(q.k==='gap'?q.a[0].replace('___',q.a[1]):q.k==='rep'?q.a[3]:q.a[0]);$('#nx')?.focus({preventScroll:true})}
+function step(){ses.i++;ses.st=null;ses.b=null;ses.flip=0;ses.hd=null;
+  if(ses.i>=ses.q.length&&!ses.end){ses.end=1;if(ses.u)me().done[ses.u+ses.kind]=Date.now();save()}
+  render();scrollTo(0,0);if(!ses.end)auto()}
+function listen(){
+  const a=ses.q[ses.i].a[0];try{rec?.abort()}catch{}rec=new Rec();rec.lang='en-GB';rec.maxAlternatives=3;const mine=ses.i;let got=false;ses.li=1;render();
+  rec.onresult=e=>{if(!ses||ses.i!==mine)return;got=true;ses.li=0;const want=norm(a).split(' ');
+    let best=null;for(const r of e.results[0]){const h=norm(r.transcript).split(' '),pool=[...h],m=want.map(w=>{const j=pool.indexOf(w);if(j<0)return 0;pool.splice(j,1);return 1}),sc=m.reduce((x,y)=>x+y,0)/want.length;if(!best||sc>best.sc)best={sc,m,tx:r.transcript}}
+    ses.hd=best;if(best.sc>=.7)answer(true);else render()};
+  rec.onerror=e=>{if(!ses||ses.i!==mine)return;ses.li=0;if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error))mic=false;render()};
+  rec.onend=()=>{if(ses&&ses.i===mine&&!got&&ses.li){ses.li=0;render()}};
+  try{rec.start()}catch{ses.li=0;mic=false;render()}}
+
+/* ---- install and moving progress by file ---- */
+const DL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>';
+const ios=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let ip=window._ip||null;const inst=()=>!alone()&&(ip||ios);
+window.onIp=()=>{ip=window._ip;if(!ses&&!ui.form)render()};
+addEventListener('appinstalled',()=>{ip=window._ip=null;if(!ses)render();toast(t('insto'))});
+async function doInstall(){if(!ip){toast(t(ios?'insti':'instm'));return}const e=ip;ip=window._ip=null;e.prompt();await e.userChoice.catch(()=>{});if(!ses)render()}
+async function doExport(){
+  const f=new File([JSON.stringify({app:'next-stop-english',ps:S.ps})],'next-stop-english-'+today()+'.txt',{type:'text/plain'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+function clean(p){ // keep only what a progress file may contain
+  const o=x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.entries(x):[],n=x=>Number.isFinite(+x)?+x:0,r=fresh(String(p.id).slice(0,40),String(p.name||'').slice(0,24));
+  if(p.del)return{id:r.id,del:1};r.nt=n(p.nt);r.ep=n(p.ep);
+  for(const[k,v]of o(p.words))if(WORDS[k]&&Array.isArray(v)&&/^\d{4}-\d\d-\d\d$/.test(v[1]))r.words[k]=[Math.min(6,Math.max(0,n(v[0])|0)),v[1],n(v[2])];
+  for(const[k,v]of o(p.done))if(/^\d+[a-z]\d?$/.test(k))r.done[k]=n(v);
+  for(const[k,v]of o(p.days))if(/^\d{4}-\d\d-\d\d$/.test(k))r.days[k]=n(v);return r}
+function doImport(){const i=document.createElement('input');i.type='file';i.accept='.txt,.json,text/plain';i.id='impf';i.hidden=true;document.body.append(i);
+  i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(d.app!=='next-stop-english')throw 0;for(const p of Object.values(d.ps)){if(!p?.id)continue;const c=clean(p);S.ps[c.id]=merge(S.ps[c.id],c)}fixCur();save();render();toast(t('impok'))}catch{toast(t('impno'))}i.remove()};i.click()}
+
+/* ---- views ---- */
+const sndBtns=x=>`<div class="snd"><button class="ghost" data-a="say" data-v="${esc(x)}">${ICON.snd}${t('listen')}</button><button class="ghost" data-a="slow" data-v="${esc(x)}">${t('slow')}</button></div>`;
+const li=a=>`<li><div><b lang="en">${esc(a[0])}</b><br><span class="mut">${esc(tr(a))}</span></div><button class="ghost sp" data-a="say" data-v="${esc(a[0])}" aria-label="${t('listen')}: ${esc(a[0])}">${ICON.snd}</button></li>`;
+function vSes(){
+  if(ses.end){const n=ses.u?U(ses.u).t[0]:t('review');return`<div class="ses end"><div class="blind">${esc(n)}</div><h2>${t(ses.u?'endt':'endr')}</h2><p>${t('score')}<b>${ses.good}${t('of')}${ses.tot}</b></p><div class="row" style="justify-content:center">${ses.u&&nextL()?`<button class="btn" id="nx" data-a="nextles">${t('cont')}</button>`:''}<button class="ghost" style="min-height:50px" data-a="home">${t('back')}</button></div></div>`}
+  const q=ses.q[ses.i],a=q.a,st=ses.st;let h='',f='';
+  const nx=`<button class="btn" id="nx" data-a="step">${t('nextb')}</button>`;
+  if(q.k==='new'){h=`<p class="ask">${t(q.s?'newsent':'newword')}</p><div class="blind ${q.s?'sm':''}" lang="en">${esc(a[0])}</div><p class="mean">${esc(tr(a))}</p>${sndBtns(a[0])}`;f=nx}
+  if(q.k==='rule'){const g=U(q.u).g;h=`<h2 lang="en">${esc(g.t[0])}</h2><p class="mut" style="margin:6px 0 16px">${esc(tr(g.t))}</p><p>${esc(g.x[L])}</p><ul class="ex">${g.e.map(li).join('')}</ul>`;f=`<button class="btn" id="nx" data-a="step">${t('gready')}</button>`}
+  if(q.k==='pick'||q.k==='gap'){
+    const right=q.k==='gap'?a[1]:a[0],en=q.m==='en'||q.k==='gap';
+    h=q.k==='gap'?`<p class="ask">${t('qgap')}</p><p class="big" lang="en">${esc(a[0]).replace('___',`<span class="gap">${st?esc(a[1]):'&nbsp;'}</span>`)}</p><p class="mut">${esc(a[4+L])}</p>`
+     :q.m==='hear'?`<p class="ask">${t('qhear')}</p>${sndBtns(a[0])}`:`<p class="ask">${t(q.m==='en'?'qen':'qmean')}</p><p class="big" ${q.m==='en'?'':'lang="en"'}>${esc(q.m==='en'?tr(a):a[0])}</p>`;
+    h+=`<div class="opts">${q.o.map((o,i)=>{const v=q.k==='gap'?o:o[0],tx=q.k==='gap'||en?v:tr(o);return`<button data-a="opt" data-v="${i}" ${st?'disabled':''} ${en?'lang="en"':''} class="${st?(v===right?'r':st.val===i?'w':''):''}">${esc(tx)}</button>`}).join('')}</div>`}
+  if(q.k==='rep'){h=`<p class="ask">${t('qrep')}</p><div class="blind sm" lang="en">${esc(a[0])}</div>${st?`<p class="mean">${esc(a[1+L])}</p>`:sndBtns(a[0])}<div class="opts">${q.o.map((o,i)=>`<button data-a="opt" data-v="${i}" lang="en" ${st?'disabled':''} class="${st?(o[3]===a[3]?'r':st.val===i?'w':''):''}">${esc(o[3])}</button>`).join('')}</div>`}
+  if(q.k==='build'){const b=ses.b||(ses.b=[]);h=`<p class="ask">${t('qbuild')}</p><p class="big">${esc(tr(a))}</p><div class="slot">${b.map((x,i)=>`<button class="tile" lang="en" data-a="untile" data-v="${i}" ${st?'disabled style="opacity:1"':''}>${esc(q.tl[x])}</button>`).join('')}</div><div class="tiles">${st?'':q.tl.map((x,i)=>`<button class="tile" lang="en" data-a="tile" data-v="${i}" ${b.includes(i)?'disabled':''}>${esc(x)}</button>`).join('')}</div>`;f=`<button class="btn" data-a="cbuild" ${b.length?'':'disabled'}>${t('check')}</button>`}
+  if(q.k==='type'){h=`<p class="ask">${t('qtype')}</p>${sndBtns(a[0])}<p class="mean">${st?esc(tr(a)):''}</p><input id="typed" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${t('typehere')}" placeholder="${t('typehere')}" value="${esc(st?st.val:ses.b||'')}" ${st?'readonly':''}>`;f=`<button class="btn" data-a="ctype">${t('check')}</button>`}
+  if(q.k==='say'){const hd=ses.hd,ws=a[0].split(' ');h=`<p class="ask">${t('qsay')}</p><div class="blind sm" lang="en">${esc(a[0])}</div><p class="mean">${esc(tr(a))}</p>${sndBtns(a[0])}`;
+    if(hd)h+=`<p class="heard big" lang="en" style="text-align:center">${ws.map((w,i)=>`<span class="${hd.m[i]?'y':'n'}">${esc(w)}</span>`).join(' ')}</p><p class="mut" style="text-align:center">${t('heard')}${esc(hd.tx)}</p>${st?'':`<p style="text-align:center">${t('tryagain')}</p>`}`;
+    else if(!mic)h+=`<p class="mut" style="text-align:center">${t('nomic')}</p>`;
+    f=mic?`<button class="ghost" style="min-height:50px" data-a="skip">${t('skip')}</button><button class="btn sp" data-a="mic" ${ses.li?'disabled':''}>${ICON.mic}${t(ses.li?'listening':'speak')}</button>`:`<button class="btn" data-a="saidit">${t('said')}</button>`}
+  if(q.k==='card'){h=`<p class="ask">${t('qen')}</p><div class="blind">${esc(ses.flip?a[0]:tr(a))}</div>${ses.flip?`<p class="mean">${esc(tr(a))}</p>${sndBtns(a[0])}`:''}`;f=ses.flip?`<button class="ghost" style="min-height:50px" data-a="rate" data-v="0">${t('dont')}</button><button class="btn" data-a="rate" data-v="1">${t('know')}</button>`:`<button class="btn" data-a="flip">${t('flip')}</button>`}
+  if(st){const full=q.k==='gap'?a[0].replace('___',a[1]):q.k==='rep'?a[3]:a[0];f=`<p role="status"><b>${st.ok?t('right'):t('wrong')+`<span lang="en">${esc(full)}</span>`}</b>${q.k==='rep'?`<br>${esc(a[4+L])}`:''}${st.ok?(q.k==='pick'&&q.m!=='mean'?`<br>${esc(a[0])}: ${esc(tr(a))}`:''):`<br>${t('again')}`}</p>${nx}`}
+  return`<div class="ses"><div class="top"><button class="x" data-a="home" aria-label="${t('close')}">×</button><div class="bar"><i style="width:${100*ses.i/ses.q.length}%"></i></div></div>${h}</div><div class="foot ${st?(st.ok?'ok':'no'):''}"><div>${f}</div></div>`}
+function bus(txt){const w=[36,106,176,246,316,386,456,526];return`<svg viewBox="0 0 640 316" role="img" aria-label="${esc(txt)}">
+<g fill="#fff" opacity=".5"><path d="M0 316V214h34v-26h44v26h22v102zM548 316V170h12l10-44 10 44h12v146zM592 316V226h48v90z"/><path d="M430 40a20 20 0 0 1 38-8 16 16 0 0 1 26 14H424z"/></g>
+<path d="M20 46q0-26 26-26H590q28 0 30 28l4 226H20z" fill="#d6142f"/><path d="M20 238H623.400l.6 36H20z" fill="#9c0b20"/><path d="M46 20H590q22 0 28 18H22q6-18 24-18z" fill="#ef4055"/>
+<g fill="#17313f">${w.map(x=>`<rect x="${x}" y="50" width="62" height="52" rx="6"/>`).join('')}<path d="M596 50h22l2 52h-24z"/>${w.slice(0,6).map(x=>`<rect x="${x}" y="178" width="62" height="52" rx="6"/>`).join('')}<path d="M582 178h40l1 58h-41z"/></g>
+<g fill="#8fd0e8">${w.map(x=>`<path d="M${x+8} 100l26-48h16l-26 48z"/>`).join('')}${w.slice(0,6).map(x=>`<path d="M${x+8} 228l26-48h16l-26 48z"/>`).join('')}</g>
+<g fill="#ffd9b8"><circle cx="138" cy="84" r="13"/><circle cx="350" cy="84" r="13"/><circle cx="68" cy="212" r="13"/><circle cx="488" cy="84" r="13"/></g><path d="M125 84a13 13 0 0 1 26 0zM337 80a13 13 0 0 1 26 0zM55 208a13 13 0 0 1 26 0z" fill="#5b2d20"/><path d="M475 80a13 13 0 0 1 26 0z" fill="#ffd23f"/>
+<rect x="462" y="178" width="108" height="96" rx="4" fill="#7a0818"/><rect x="470" y="186" width="44" height="84" rx="4" fill="#8fd0e8"/><rect x="518" y="186" width="44" height="84" rx="4" fill="#8fd0e8"/>
+<rect x="36" y="112" width="552" height="56" rx="6" fill="#1f1719"/><text x="312" y="153" text-anchor="middle" font-family="Cabin Condensed,Cabin,sans-serif" font-weight="700" font-size="42" fill="#ffd23f">${esc(txt)}</text>
+<rect x="606" y="246" width="18" height="12" rx="4" fill="#ffd23f"/><g fill="#1f1719"><circle cx="128" cy="276" r="38"/><circle cx="420" cy="276" r="38"/></g><g fill="#d9d2d3"><circle cx="128" cy="276" r="18"/><circle cx="420" cy="276" r="18"/></g><g fill="#1f1719"><circle cx="128" cy="276" r="6"/><circle cx="420" cy="276" r="6"/></g></svg>`}
+const sw=()=>`<div class="lines" role="group" aria-label="${t('lines')}">${['base','work'].map(x=>`<button data-a="line" data-v="${x}" aria-pressed="${line===x}">${t(x)}</button>`).join('')}</div>`;
+function truck(txt){return`<svg viewBox="0 0 640 316" role="img" aria-label="${esc(txt)}">
+<g fill="#fff" opacity=".5"><path d="M0 316V60h34v256z"/><path d="M500 52a20 20 0 0 1 38-8 16 16 0 0 1 26 14H494z"/></g>
+<path d="M0 316V226h30v90z" fill="#8a7d80"/><path d="M30 232h12v60H30z" fill="#1f1719"/><path d="M0 60h46l-6 22H0z" fill="#d6142f"/>
+<path d="M44 78h424v160H44z" fill="#ffd23f"/><path d="M44 78h424v14H44z" fill="#ffe38a"/><path d="M44 206h424v32H44z" fill="#dca915"/><g stroke="#dca915" stroke-width="3">${[104,164,224,284,344,404].map(x=>`<path d="M${x} 92v24M${x} 182v24"/>`).join('')}</g>
+<path d="M44 238h440v20H44z" fill="#3a3236"/>
+<rect x="60" y="118" width="392" height="62" rx="6" fill="#1f1719"/><text x="256" y="161" text-anchor="middle" font-family="Cabin Condensed,Cabin,sans-serif" font-weight="700" font-size="${txt.length>20?31:txt.length>15?35:42}" fill="#ffd23f">${esc(txt)}</text>
+<path d="M486 108q0-14 14-14h66q14 0 19 14l22 66q5 12 5 26v66H486z" fill="#d6142f"/><path d="M486 240h126v28H486z" fill="#9c0b20"/><path d="M500 94h66q12 0 17 10H488q3-10 12-10z" fill="#ef4055"/>
+<path d="M524 116h42l20 62h-62z" fill="#17313f"/><path d="M536 176l22-58h12l-20 58z" fill="#8fd0e8"/><circle cx="546" cy="160" r="13" fill="#ffd9b8"/><path d="M533 156a13 13 0 0 1 26 0h7v4h-33z" fill="#17457a"/><path d="M533 178q2-6 13-6t13 6z" fill="#ffd23f"/>
+<path d="M516 108v134h76v-64" fill="none" stroke="#9c0b20" stroke-width="3"/><rect x="524" y="192" width="18" height="6" rx="3" fill="#1f1719"/><rect x="598" y="222" width="14" height="14" rx="4" fill="#ffd23f"/>
+<g fill="#1f1719">${[96,166,236,556].map(x=>`<circle cx="${x}" cy="282" r="32"/>`).join('')}</g><g fill="#d9d2d3">${[96,166,236,556].map(x=>`<circle cx="${x}" cy="282" r="15"/>`).join('')}</g><g fill="#1f1719">${[96,166,236,556].map(x=>`<circle cx="${x}" cy="282" r="5"/>`).join('')}</g></svg>`}
+function vLearn(){
+  const n=nextL(),p=me(),any=lineU().some(u=>kinds(u).some(k=>p.done[u.id+k])),pic=line==='work'?truck:bus,kn=Object.keys(p.words).filter(k=>p.words[k][0]>=2).length;
+  return`<section class="hero"><div class="wrap"><div class="txt">${sw()}<h1>${n?t('next')+esc(tr(n.u.t).toLowerCase()):t('alldone')}</h1><p>${n?(any?t(n.k):t(line==='work'?'introw':'intro')):t('alldone2')}</p><button class="btn" data-a="${n?'nextles':'revnow'}">${n?t(any?'cont':'go'):t('revgo')}</button>${inst()?`<button class="ibtn" data-a="install">${DL}${t('inst')}</button>`:''}</div>${pic(n?n.u.t[0]:'The End')}</div></section><div class="road"></div>
+<div class="wrap"><div class="stats"><span><b>${streak()}</b> ${t('streak')}</span><span><b>${kn}</b> ${t('known')}</span><span><b>${p.days[today()]||0}</b> ${t('today')}</span></div>
+<ol class="route">${lineU().map(u=>{const ks=kinds(u),d=ks.filter(k=>p.done[u.id+k]).length,now=n&&n.u===u;return`<li class="stop ${now?'now':''} ${d===ks.length?'full':''}"><details ${now?'open':''}><summary><h3 lang="en">${esc(u.t[0])}</h3><span class="mut">${esc(tr(u.t))}</span><span class="mut">${d} / ${ks.length}</span></summary><div class="les">${ks.map(k=>`<button data-a="les" data-v="${u.id}|${k}" class="${now&&n.k===k?'nx':''}">${t(k)}${p.done[u.id+k]?ICON.ck:''}</button>`).join('')}</div></details></li>`}).join('')}</ol></div>`}
+function vReview(){const d=due().length,any=Object.keys(me().words).length;return`<div class="wrap page"><h2>${d?t('rev1')+d:t('rev0')}</h2><p class="mut" style="max-width:55ch;margin-bottom:22px">${t(d?'rev1b':'rev0b')}</p>${d||any?`<button class="btn" data-a="revnow">${t(d?'revgo':'revany')}</button>`:`<button class="btn" data-a="nextles">${t('go')}</button>`}</div>`}
+function dictList(){const f=query.trim().toLowerCase();const m=a=>!f||a[0].toLowerCase().includes(f)||tr(a).toLowerCase().includes(f);
+  const r=(f?UNITS:lineU()).map(u=>{const all=f&&(u.t[0]+' '+tr(u.t)).toLowerCase().includes(f),w=u.w.filter(a=>all||m(a)),p=u.p.filter(a=>all||m(a));return w.length+p.length?`<details class="gr" ${f?'open':''}><summary><h3 lang="en">${esc(u.t[0])}</h3><span class="mut">${esc(tr(u.t))}</span></summary><div class="two"><ul class="ex" style="margin-top:4px">${w.map(li).join('')}</ul><ul class="ex" style="margin-top:4px">${p.map(li).join('')}</ul></div></details>`:''}).join('');return r||`<p style="padding:24px 0">${t('none')}</p>`}
+const vDict=()=>`<div class="wrap page"><h2>${t('words')} & ${t('p').toLowerCase()}</h2><input class="fld" id="q" type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(query)}" style="margin-bottom:18px"><div id="lsw" ${query.trim()?'hidden':''}>${sw()}</div><div id="dl">${dictList()}</div></div>`;
+const vGram=()=>`<div class="wrap page"><h2 style="margin-bottom:18px">${t('grh')}</h2>${sw()}${lineU().map(u=>`<details class="gr"><summary><h3 lang="en">${esc(u.g.t[0])}</h3><span class="mut">${esc(tr(u.g.t))}</span></summary><p>${esc(u.g.x[L])}</p><ul class="ex">${u.g.e.map(li).join('')}</ul><button class="btn" data-a="les" data-v="${u.id}|g">${t('exer')}</button></details>`).join('')}</div>`;
+const nm=p=>p.name||t('me');
+function vProf(){const p=me(),live=Object.values(S.ps).filter(x=>!x.del),ds=[-6,-5,-4,-3,-2,-1,0].map(i=>{const d=new Date();d.setDate(d.getDate()+i);return[t('dn').split(' ')[(d.getDay()+6)%7],p.days[today(i)]||0]}),mx=Math.max(20,...ds.map(d=>d[1]));
+  const form=ui.form==='add'||ui.form==='ren'?`<form id="pf" class="row" style="margin-top:14px"><input class="fld" id="pn" maxlength="24" required aria-label="${t('name')}" placeholder="${t('name')}" value="${ui.form==='ren'?esc(p.name):''}" style="margin:0;max-width:260px"><button class="btn">${t('save')}</button><button type="button" class="ghost" data-a="nof">${t('cancel')}</button></form>`
+   :ui.form?`<div style="margin-top:14px"><p><b>${t('sure')}${esc(nm(p))}.</b> ${t('sureb')}</p><div class="row" style="margin-top:10px"><button class="btn" data-a="wipe">${t('yes')}</button><button class="ghost" data-a="nof">${t('cancel')}</button></div></div>`
+   :`<div class="row" style="margin-top:14px"><button class="ghost" data-a="form" data-v="add">${t('add')}</button><button class="ghost" data-a="form" data-v="ren">${t('rename')}</button><button class="ghost" data-a="form" data-v="reset">${t('reset')}</button>${live.length>1?`<button class="ghost" data-a="form" data-v="del">${t('del')}</button>`:''}</div>`;
+  return`<div class="wrap page"><h2>${t('who')}</h2><p class="mut" style="margin-bottom:16px">${t('whob')}</p><div class="row">${live.map(x=>`<button class="prof" data-a="who" data-v="${esc(x.id)}" aria-pressed="${x.id===S.cur}">${esc(nm(x))}</button>`).join('')}</div>${form}
+<div class="sec" style="margin-top:26px"><h3>${t('week')}</h3><div class="days">${ds.map(d=>`<div><i><s style="height:${100*d[1]/mx}%"></s></i>${d[0]}<br><b>${d[1]}</b></div>`).join('')}</div></div><div class="sec"><h3>${t('sync')}</h3><p id="sync">${t(status)}</p></div>
+<div class="sec"><h3>${t('mvh')}</h3><p class="mut" style="max-width:60ch;margin-bottom:12px">${t('mvb')}</p><div class="row"><button class="ghost" data-a="exp">${t('exp')}</button><button class="ghost" data-a="imp">${t('imp')}</button></div></div>
+<div class="sec"><h3>${t('insth')}</h3>${alone()?`<p>${t('insto')}</p>`:`${ip?`<button class="ibtn" style="margin:0 0 12px" data-a="install">${DL}${t('inst')}</button>`:''}<p class="mut" style="max-width:60ch">${t(ios?'insti':'instm')}</p>`}</div></div>`}
+const TABS={learn:[vLearn,'M5 17V6q0-2 2-2h10q2 0 2 2v11zM5 11h14M8 17v3M16 17v3'],review:[vReview,'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5'],dict:[vDict,'M5 4h12q2 0 2 2v14H7q-2 0-2-2zM5 18q0-2 2-2h12'],grammar:[vGram,'M4 20L14 6l4 3L8 21zM13 8l4 3M4 4h6'],profile:[vProf,'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21q0-6 8-6t8 6']};
+function render(){
+  document.documentElement.lang=L?'bs':'sl';$('#l-sl').setAttribute('aria-pressed',!L);$('#l-bs').setAttribute('aria-pressed',!!L);document.body.classList.toggle('play',!!ses);
+  $('#nav').innerHTML=Object.keys(TABS).map(k=>`<button data-a="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${TABS[k][1]}"/></svg>${t(k)}${k==='review'?`<span class="badge">${due().length||''}</span>`:''}</button>`).join('');
+  $('#app').innerHTML=ses?vSes():TABS[tab][0]()}
+const A={install:doInstall,exp:doExport,imp:doImport,
+  lang(v){L=v==='bs'?1:0;ls.set('lang',v);render()},tab(v){tab=v;ui={};render();scrollTo(0,0)},
+  line(v){line=v;ls.set('line',v);render()},
+  say(v){say(v)},slow(v){say(v,1)},les(v){start(...v.split('|'))},nextles(){const n=nextL();if(n)start(n.u.id,n.k)},revnow(){if(Object.keys(me().words).length)startReview()},
+  home(){try{rec?.abort()}catch{}synth?.cancel();ses=null;render();scrollTo(0,0)},step,
+  opt(v){const q=ses.q[ses.i],o=q.o[+v];answer(q.k==='gap'?o===q.a[1]:q.k==='rep'?o[3]===q.a[3]:o[0]===q.a[0],+v)},
+  tile(v){ses.b.push(+v);render()},untile(v){ses.b.splice(+v,1);render()},
+  cbuild(){const q=ses.q[ses.i];answer(norm(ses.b.map(i=>q.tl[i]).join(' '))===norm(q.a[0]))},
+  ctype(){const v=$('#typed').value;if(!v.trim()){$('#typed').focus();return}answer(norm(v)===norm(ses.q[ses.i].a[0]),v)},
+  mic:listen,skip(){ses.tot--;try{rec?.abort()}catch{}ses.li=0;step()},saidit(){tick();ses.good++;save();step()},
+  flip(){ses.flip=1;render();say(ses.q[ses.i].a[0])},rate(v){answer(v==='1')},
+  who(v){S.cur=v;ls.set(key(),S);ui={};render()},form(v){ui.form=v;render();$('#pn')?.focus()},nof(){ui={};render()},
+  wipe(){const p=me();if(ui.form==='del'){S.ps[p.id]={id:p.id,del:1};fixCur()}else S.ps[p.id]={...fresh(p.id,p.name),nt:p.nt,ep:Date.now()};ui={};save();render()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;$('#lsw').hidden=!!query.trim();$('#dl').innerHTML=dictList()}if(e.target.id==='typed'&&ses)ses.b=e.target.value});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('#pn').value.trim();if(!v)return;if(ui.form==='add'){const id='p'+Date.now().toString(36);S.ps[id]={...fresh(id,v),nt:Date.now()};S.cur=id}else{me().name=v;me().nt=Date.now()}ui={};save();render()});
+document.addEventListener('keydown',e=>{if(!ses||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){const b=$('.foot .btn')||$('#nx');if(b&&!b.disabled){e.preventDefault();b.click()}}
+  else if(/^[1-4]$/.test(e.key)&&e.target.tagName!=='INPUT')document.querySelectorAll('.opts button:not(:disabled)')[e.key-1]?.click()});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,line,ses:ses&&{...ses,li:0},query,ui}));
+const boot=d=>{S=loadLocal('st:'+(ls.get('last')||'anon'))||S;fixCur();if(d?.tab&&TABS[d.tab]){tab=d.tab;line=d.line||line;ses=d.ses||null;query=d.query||'';ui=d.ui||{}}render();connect().catch(()=>setStatus('s_loc'))};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
